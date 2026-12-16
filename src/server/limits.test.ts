@@ -21,7 +21,7 @@ describe('checkLimits', () => {
   it('allows when every check allows, asking per visitor or for everyone', async () => {
     const visitor = fakeCheck('visitor', 'visitor', true);
     const day = fakeCheck('day', 'everyone', true);
-    expect(await checkLimits([visitor.check, day.check], 'abc', NOW)).toEqual({ ok: true });
+    expect(await checkLimits([visitor.check, day.check], 'abc', () => NOW)).toEqual({ ok: true });
     expect(visitor.asked).toEqual(['abc']);
     expect(day.asked).toEqual(['everyone']);
   });
@@ -29,7 +29,7 @@ describe('checkLimits', () => {
   it('stops at the first check that says no, with seconds until it resets', async () => {
     const visitor = fakeCheck('visitor', 'visitor', false, 90_500);
     const day = fakeCheck('day', 'everyone', true);
-    expect(await checkLimits([visitor.check, day.check], 'abc', NOW)).toEqual({
+    expect(await checkLimits([visitor.check, day.check], 'abc', () => NOW)).toEqual({
       ok: false,
       name: 'visitor',
       retryAfterSeconds: 91,
@@ -39,7 +39,7 @@ describe('checkLimits', () => {
 
   it('never asks the visitor to wait less than a second', async () => {
     const minute = fakeCheck('minute', 'everyone', false, -5_000);
-    expect(await checkLimits([minute.check], 'abc', NOW)).toEqual({ ok: false, name: 'minute', retryAfterSeconds: 1 });
+    expect(await checkLimits([minute.check], 'abc', () => NOW)).toEqual({ ok: false, name: 'minute', retryAfterSeconds: 1 });
   });
 
   it('skips a check that throws (fail open) and still runs the others', async () => {
@@ -51,12 +51,25 @@ describe('checkLimits', () => {
       },
     };
     const day = fakeCheck('day', 'everyone', false);
-    expect(await checkLimits([broken, day.check], 'abc', NOW)).toMatchObject({ ok: false, name: 'day' });
-    expect(await checkLimits([broken], 'abc', NOW)).toEqual({ ok: true });
+    expect(await checkLimits([broken, day.check], 'abc', () => NOW)).toMatchObject({ ok: false, name: 'day' });
+    expect(await checkLimits([broken], 'abc', () => NOW)).toEqual({ ok: true });
   });
 
+    it('reads the clock after a slow check says no, so the wait is not overstated', async () => {
+    let clock = NOW;
+    const slow: LimitCheck = {
+      name: 'visitor',
+      scope: 'visitor',
+      limit: async () => {
+        clock = NOW + 1_200; // the check took 1.2 seconds
+        return { success: false, reset: NOW + 61_000 };
+      },
+    };
+    expect(await checkLimits([slow], 'abc', () => clock)).toEqual({ ok: false, name: 'visitor', retryAfterSeconds: 60 });
+  });
+  
   it('allows when there are no checks', async () => {
-    expect(await checkLimits([], 'abc', NOW)).toEqual({ ok: true });
+    expect(await checkLimits([], 'abc', () => NOW)).toEqual({ ok: true });
   });
 });
 

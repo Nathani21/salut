@@ -52,7 +52,7 @@ export async function handleChat(request: Request, deps: ChatDeps): Promise<Resp
   const scene = findScene(parsed.value.sceneId)!;
 
   // Only valid requests count against the limits, so a broken page can't use up anyone's allowance.
-  const limited = await checkLimits(deps.limits, await visitorId(request.headers), (deps.now ?? Date.now)());
+  const limited = await checkLimits(deps.limits, await visitorId(request.headers), deps.now ?? Date.now);
   if (!limited.ok) {
     return answer(429, limitMessage(limited), { 'Retry-After': String(limited.retryAfterSeconds) });
   }

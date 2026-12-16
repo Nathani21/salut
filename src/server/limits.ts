@@ -36,8 +36,15 @@ export type LimitOutcome = { ok: true } | { ok: false; name: LimitName; retryAft
  * Run the checks in order and stop at the first that says no. A check that throws is
  * skipped (fail open): the limits protect a free quota, and Gemini enforces its own caps,
  * so an outage of the limit store must not take the chat down with it.
+ *
+ * `now` is read only after a check says no, so the time a slow check took is not
+ * counted twice in the wait.
  */
-export async function checkLimits(checks: readonly LimitCheck[], visitor: string, now: number): Promise<LimitOutcome> {
+export async function checkLimits(
+  checks: readonly LimitCheck[],
+  visitor: string,
+  now: () => number,
+): Promise<LimitOutcome> {
   for (const check of checks) {
     let result: LimitResult;
     try {
@@ -47,7 +54,7 @@ export async function checkLimits(checks: readonly LimitCheck[], visitor: string
       continue;
     }
     if (!result.success) {
-      return { ok: false, name: check.name, retryAfterSeconds: Math.max(1, Math.ceil((result.reset - now) / 1000)) };
+      return { ok: false, name: check.name, retryAfterSeconds: Math.max(1, Math.ceil((result.reset - now()) / 1000)) };
     }
   }
   return { ok: true };
