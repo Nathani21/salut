@@ -115,16 +115,21 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
     ),
   );
 
+  // Escape closes the sheet wherever focus is, so it still works after tabbing back into the chat.
+  // The listener only exists while the sheet is open, and leaving the screen removes it.
+  function closeOnEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape') setNotesOpen(false);
+  }
+
   function setNotesOpen(open: boolean): void {
     notes.classList.toggle('open', open);
     notesToggle.setAttribute('aria-expanded', String(open));
+    if (open) document.addEventListener('keydown', closeOnEscape);
+    else document.removeEventListener('keydown', closeOnEscape);
     (open ? notesClose : notesToggle).focus();
   }
   notesToggle.addEventListener('click', () => setNotesOpen(!notes.classList.contains('open')));
   notesClose.addEventListener('click', () => setNotesOpen(false));
-  notes.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && notes.classList.contains('open')) setNotesOpen(false);
-  });
 
   /** Save the conversation; warn (until a later save works) if the browser won't keep it. */
   function save(): void {
@@ -348,5 +353,6 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
   return () => {
     generation++;
     controller?.abort();
+    document.removeEventListener('keydown', closeOnEscape);
   };
 }
