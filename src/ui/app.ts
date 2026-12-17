@@ -1,23 +1,28 @@
 import { findScene } from '../data/scenes.js';
-import { sceneIdFromHash } from '../lib/routes.js';
+import { parseRoute } from '../lib/routes.js';
+import { renderAbout } from './about.js';
 import { renderChat } from './chat-screen.js';
 import { renderPicker } from './picker.js';
+import { renderShell } from './shell.js';
 
-/** Shows the screen for the current hash (see `src/lib/routes.ts`) and follows hash changes. */
+/** Shows the page for the current hash (see `src/lib/routes.ts`) and follows hash changes. */
 export function startApp(root: HTMLElement): void {
   let close: (() => void) | null = null;
 
   function show(): void {
     close?.();
     close = null;
-    const id = sceneIdFromHash(location.hash);
-    const scene = id ? findScene(id) : undefined;
+    const route = parseRoute(location.hash);
+    const scene = route.page === 'scene' ? findScene(route.sceneId) : undefined;
     if (scene) {
       document.title = `${scene.title} — salvē`;
-      close = renderChat(root, scene);
+      close = renderChat(renderShell(root, 'scenes', true), scene);
+    } else if (route.page === 'about') {
+      document.title = 'About — salvē';
+      renderAbout(renderShell(root, 'about', false));
     } else {
       document.title = 'salvē — chat in Latin';
-      renderPicker(root);
+      renderPicker(renderShell(root, 'scenes', false));
     }
     window.scrollTo(0, 0);
   }

@@ -1,0 +1,45 @@
+import { el } from './dom.js';
+
+export type Section = 'scenes' | 'about';
+
+export const REPO_URL = 'https://github.com/Nathani21/salve';
+
+/**
+ * The app frame: a sidebar with the wordmark and the sections (a bar along the top on
+ * phones), and the page area that each screen renders into, which this returns. `focus`
+ * (the chat) hides the top bar on phones, where the chat has its own header.
+ */
+export function renderShell(root: HTMLElement, active: Section, focus: boolean): HTMLElement {
+  const link = (section: Section, href: string, label: string) =>
+    el('a', {
+      class: 'nav-link',
+      text: label,
+      attrs: active === section ? { href, 'aria-current': 'page' } : { href },
+    });
+
+  const page = el('div', { class: 'page' });
+  root.replaceChildren(
+    el(
+      'div',
+      { class: focus ? 'shell focus' : 'shell' },
+      el(
+        'header',
+        { class: 'sidebar' },
+        el('a', { class: 'brand', text: 'salvē', attrs: { href: '#/', lang: 'la' } }),
+        el(
+          'nav',
+          { attrs: { 'aria-label': 'Sections' } },
+          el(
+            'ul',
+            { class: 'nav' },
+            el('li', {}, link('scenes', '#/', 'Scenes')),
+            el('li', {}, link('about', '#/about', 'About')),
+          ),
+        ),
+        el('a', { class: 'sidebar-foot', text: 'Open source on GitHub', attrs: { href: REPO_URL, rel: 'noopener' } }),
+      ),
+      page,
+    ),
+  );
+  return page;
+}

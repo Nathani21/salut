@@ -1,11 +1,15 @@
 /**
  * Hash routes, so each screen has a link and Back works with no router:
- *   #/               the scene list
+ *   #/               the scene list (also any hash that isn't a known route)
  *   #/scene/<id>     a scene's chat
+ *   #/about          what salve is, and privacy
  */
 
-/** The scene id in a `#/scene/<id>` hash, or null for any other hash (including malformed ids). */
-export function sceneIdFromHash(hash: string): string | null {
+export type Route = { page: 'scenes' } | { page: 'scene'; sceneId: string } | { page: 'about' };
+
+/** The page a hash points to. Malformed scene ids fall back to the scene list. */
+export function parseRoute(hash: string): Route {
+  if (hash === '#/about') return { page: 'about' };
   const match = /^#\/scene\/([a-z]+(?:-[a-z]+)*)$/.exec(hash);
-  return match ? match[1]! : null;
+  return match ? { page: 'scene', sceneId: match[1]! } : { page: 'scenes' };
 }

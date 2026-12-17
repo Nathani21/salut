@@ -4,8 +4,8 @@ import { parseTranscript } from '../lib/transcript.js';
 import { browserStore } from './browser-store.js';
 import { el } from './dom.js';
 
-/** The home screen: what salve is, and a card for each scene. */
-export function renderPicker(root: HTMLElement): void {
+/** The home screen: a card for each scene, across the width of the page. */
+export function renderPicker(page: HTMLElement): void {
   const store = browserStore();
 
   const cards = SCENES.map((scene) => {
@@ -25,21 +25,22 @@ export function renderPicker(root: HTMLElement): void {
     );
   });
 
-  root.replaceChildren(
+  page.replaceChildren(
     el(
       'main',
       { class: 'picker' },
       el(
         'header',
         { class: 'masthead' },
-        el('h1', { class: 'wordmark', text: 'salvē', attrs: { lang: 'la' } }),
-        el('p', { class: 'tagline', text: 'Learn Latin by talking to Romans. Pick a scene and say hello.' }),
+        el('h1', { class: 'page-title', text: 'Pick a scene' }),
+        el('p', { class: 'tagline', text: 'Learn Latin by talking to Romans. Each scene is a short conversation with one goal.' }),
       ),
       el('ol', { class: 'scene-list' }, ...cards),
       el(
         'p',
         { class: 'fine-print' },
-        'Replies are written by an AI (Google Gemini), so they can contain mistakes. Your messages are sent to Google to get each reply; please don’t type personal information. Conversations are saved only in this browser. To share the free daily messages fairly, the server counts messages per visitor using a hash of your IP address (never the address itself), kept for up to a day.',
+        'Replies are written by an AI (Google Gemini), so they can contain mistakes. Your messages are sent to Google; please don\u2019t type personal information. ',
+        el('a', { text: 'About and privacy', attrs: { href: '#/about' } }),
       ),
     ),
   );
