@@ -1,0 +1,48 @@
+import { el } from './dom.js';
+import { REPO_URL } from './shell.js';
+
+/** What salve is, how replies are made, and what happens to what you write. */
+export function renderAbout(page: HTMLElement): void {
+  page.replaceChildren(
+    el(
+      'main',
+      { class: 'about' },
+      el('h1', { class: 'page-title', text: 'About salvē' }),
+      el(
+        'p',
+        {
+          text: 'salvē is a place to practise Latin by chatting. Pick a scene and a Roman answers you in simple Latin, with corrections, word meanings and replies you could send next. It is made for complete beginners: you can write in English or broken Latin and still take part.',
+        },
+      ),
+      el('h2', { text: 'How replies are made' }),
+      el('p', {
+        text: 'Replies are written by an AI (Google Gemini), so they can contain mistakes, in the Latin too.',
+      }),
+      el('h2', { text: 'Privacy' }),
+      el(
+        'ul',
+        {},
+        el('li', {
+          text: 'Your messages are sent to Google to get each reply, on its free tier, where Google may use them to improve its products. Please don’t type personal information.',
+        }),
+        el('li', {
+          text: 'Conversations are saved only in this browser. “Start over” in a scene deletes that conversation.',
+        }),
+        el('li', {
+          text: 'The server doesn’t store or log what you write.',
+        }),
+        el('li', {
+          text: 'To share the free daily messages fairly, the server counts messages per visitor using a hash of your IP address (never the address itself), kept for up to a day.',
+        }),
+      ),
+      el('h2', { text: 'Source code' }),
+      el(
+        'p',
+        {},
+        'salvē is open source under the MIT license: ',
+        el('a', { text: 'github.com/Nathani21/salve', attrs: { href: REPO_URL, rel: 'noopener' } }),
+        '.',
+      ),
+    ),
+  );
+}

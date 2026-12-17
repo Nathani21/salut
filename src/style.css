@@ -57,31 +57,149 @@ input {
   font-family: var(--latin);
 }
 
-/* ---------- Scene list ---------- */
+/* ---------- App frame: sidebar + page ---------- */
 
-.picker {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 3rem 1.25rem 2rem;
+.shell {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding: 1.75rem 1rem;
+  border-right: 1px solid var(--line);
+}
+
+.brand {
+  padding: 0 0.75rem;
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.nav-link {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  background: var(--card);
+}
+
+.nav-link[aria-current='page'] {
+  background: var(--you);
+  color: var(--accent);
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding: 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.page {
+  min-width: 0;
+}
+
+/* Phones: the sidebar becomes a bar along the top; the chat hides it and uses its own header. */
+@media (width < 48rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    padding: 0;
+    font-size: 1.7rem;
+  }
+
+  .nav {
+    display: flex;
+  }
+
+  .nav-link {
+    padding: 0.35rem 0.7rem;
+  }
+
+  .sidebar-foot,
+  .shell.focus .sidebar {
+    display: none;
+  }
+}
+
+/* ---------- Scene list and About ---------- */
+
+.picker,
+.about {
+  padding: 2.5rem clamp(1.25rem, 4vw, 3rem) 2rem;
+}
+
+.about {
+  max-width: 46rem;
 }
 
 .masthead {
   margin-bottom: 2rem;
 }
 
-.wordmark {
+.page-title {
   margin: 0;
-  font-size: clamp(3rem, 12vw, 4.5rem);
+  font-family: var(--latin);
+  font-size: clamp(2rem, 4vw, 2.75rem);
   font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1;
-  color: var(--accent);
+  line-height: 1.1;
 }
 
 .tagline {
-  margin: 0.75rem 0 0;
-  font-size: 1.15rem;
+  margin: 0.6rem 0 0;
+  font-size: 1.1rem;
   color: var(--muted);
+}
+
+.about h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.about p,
+.about li {
+  max-width: 42rem;
+}
+
+.about li + li {
+  margin-top: 0.4rem;
 }
 
 .scene-list {
@@ -89,14 +207,20 @@ input {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.875rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+
+.scene-list > li {
+  display: grid;
 }
 
 .scene-card {
   display: grid;
   grid-template-columns: 1fr auto;
+  align-content: start;
   gap: 0.25rem 1rem;
-  padding: 1.1rem 1.25rem;
+  padding: 1.25rem 1.4rem;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -142,15 +266,20 @@ input {
 
 .fine-print {
   margin-top: 2rem;
+  max-width: 46rem;
   font-size: 0.85rem;
   color: var(--muted);
 }
 
-/* ---------- Chat ---------- */
+/* ---------- Chat: conversation + notes panel ---------- */
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+}
 
 .chat {
-  max-width: 44rem;
-  margin: 0 auto;
+  min-width: 0;
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto auto 1fr auto;
@@ -161,10 +290,10 @@ input {
   top: 0;
   z-index: 1;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 1.25rem;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
@@ -191,7 +320,9 @@ input {
   color: var(--muted);
 }
 
-.restart {
+.restart,
+.notes-toggle,
+.notes-close {
   padding: 0.35rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -201,13 +332,15 @@ input {
   cursor: pointer;
 }
 
-.restart:hover {
+.restart:hover,
+.notes-toggle:hover,
+.notes-close:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
 
 .hint {
-  margin: 0.75rem 1rem 0;
+  margin: 0.75rem 1.25rem 0;
   font-size: 0.85rem;
   color: var(--muted);
 }
@@ -215,14 +348,14 @@ input {
 .log {
   list-style: none;
   margin: 0;
-  padding: 1rem;
+  padding: 1rem 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
 .turn {
-  max-width: min(36rem, 92%);
+  max-width: min(40rem, 88%);
   padding: 0.75rem 1rem;
   border-radius: var(--radius);
   border: 1px solid var(--line);
@@ -327,7 +460,7 @@ input {
 .chat-foot {
   position: sticky;
   bottom: 0;
-  padding: 0.5rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  padding: 0.5rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
   background: linear-gradient(to bottom, transparent, var(--paper) 1rem);
 }
 
@@ -429,9 +562,146 @@ input {
   cursor: wait;
 }
 
-@media (max-width: 30rem) {
+/* ---------- Notes panel ---------- */
+
+.notes {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  padding: 1.25rem 1.25rem 2rem;
+  border-left: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notes h2 {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.notes h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.notes-section > p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.count {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.notes-section > .goal-state {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--you);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.notes-section > .goal-state.reached {
+  background: color-mix(in srgb, var(--good) 18%, var(--card));
+  color: var(--good);
+}
+
+.met-words {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.met-words li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+
+.met-lemma {
+  font-size: 1.1rem;
+}
+
+.met-meaning,
+.empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.notes-corrections {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+.notes-toggle,
+.notes-close {
+  display: none;
+}
+
+/* Wide screens show the goal in the panel; narrower ones in the header, and open the panel as a sheet. */
+@media (width >= 72rem) {
   .chat-goal {
     display: none;
+  }
+}
+
+@media (width < 72rem) {
+  .chat-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notes {
+    display: none;
+  }
+
+  .notes.open {
+    display: grid;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    height: auto;
+    max-height: 75dvh;
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: 0 -0.5rem 1.5rem rgb(0 0 0 / 0.25);
+  }
+
+  .notes-toggle,
+  .notes-close {
+    display: inline-block;
+  }
+}
+
+@media (width < 30rem) {
+  .chat-goal {
+    display: none;
+  }
+
+  .chat-head {
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
   }
 }
 

@@ -1,7 +1,8 @@
 import type { Scene } from '../data/scenes.js';
 import { WORDS } from '../data/words.js';
-import { LIMITS, type GlossaryEntry } from '../lib/chat.js';
+import { LIMITS, type Correction, type GlossaryEntry } from '../lib/chat.js';
 import { lookupWord, tokenize } from '../lib/gloss.js';
+import { correctionsSoFar, wordsMet } from '../lib/scene-notes.js';
 import { chatKey, loadJson, removeKey, saveJson } from '../lib/storage.js';
 import {
   addLearnerTurn,
@@ -20,10 +21,12 @@ import { browserStore } from './browser-store.js';
 import { el, prefersReducedMotion } from './dom.js';
 
 /**
- * The chat screen for one scene. Returns a function that closes it: a reply that arrives
- * after the visitor has left (or started over) is dropped, never shown on the wrong screen.
+ * The chat screen for one scene: the conversation, and a notes panel beside it (the goal,
+ * words met, corrections) that opens as a sheet on smaller screens. Returns a function that
+ * closes it: a reply that arrives after the visitor has left (or started over) is dropped,
+ * never shown on the wrong screen.
  */
-export function renderChat(root: HTMLElement, scene: Scene): () => void {
+export function renderChat(page: HTMLElement, scene: Scene): () => void {
   const store = browserStore();
   const key = chatKey(scene.id);
   let transcript: Transcript = parseTranscript(loadJson(store, key), scene.id) ?? startTranscript(scene);
@@ -64,34 +67,104 @@ export function renderChat(root: HTMLElement, scene: Scene): () => void {
   const form = el('form', { class: 'composer' }, input, send);
   const restart = el('button', { class: 'restart', text: 'Start over', attrs: { type: 'button' } });
 
-  root.replaceChildren(
+  // The notes panel: always beside the chat on wide screens, a sheet opened with "Notes" otherwise.
+  const goalState = el('p', { class: 'goal-state' });
+  const wordCount = el('span', { class: 'count' });
+  const wordList = el('ul', { class: 'met-words' });
+  const correctionList = el('ul', { class: 'corrections notes-corrections' });
+  const notesClose = el('button', { class: 'notes-close', text: 'Close', attrs: { type: 'button' } });
+  const notes = el(
+    'aside',
+    { class: 'notes', attrs: { id: 'scene-notes', 'aria-label': 'Scene notes' } },
+    el('div', { class: 'notes-head' }, el('h2', { text: 'Scene notes' }), notesClose),
+    el('section', { class: 'notes-section' }, el('h3', { text: 'Goal' }), el('p', { text: scene.task }), goalState),
+    el('section', { class: 'notes-section' }, el('h3', {}, 'Words you\u2019ve met ', wordCount), wordList),
+    el('section', { class: 'notes-section' }, el('h3', { text: 'Your corrections' }), correctionList),
+  );
+  const notesToggle = el('button', {
+    class: 'notes-toggle',
+    text: 'Notes',
+    attrs: { type: 'button', 'aria-controls': 'scene-notes', 'aria-expanded': 'false' },
+  });
+
+  page.replaceChildren(
     el(
-      'main',
-      { class: 'chat' },
+      'div',
+      { class: 'chat-layout' },
       el(
-        'header',
-        { class: 'chat-head' },
-        el('a', { class: 'back', text: '← Scenes', attrs: { href: '#/' } }),
+        'main',
+        { class: 'chat' },
         el(
-          'div',
-          { class: 'chat-title' },
-          el('h1', { text: scene.title, attrs: { lang: 'la' } }),
-          el('p', { class: 'chat-goal', text: `Goal: ${scene.task}` }),
+          'header',
+          { class: 'chat-head' },
+          el('a', { class: 'back', text: '← Scenes', attrs: { href: '#/' } }),
+          el(
+            'div',
+            { class: 'chat-title' },
+            el('h1', { text: scene.title, attrs: { lang: 'la' } }),
+            el('p', { class: 'chat-goal', text: `Goal: ${scene.task}` }),
+          ),
+          notesToggle,
+          restart,
         ),
-        restart,
+        el('p', { class: 'hint', text: 'Tap a Latin word to see what it means. Stuck? Tap a suggestion, or write in English.' }),
+        log,
+        el('footer', { class: 'chat-foot' }, storageWarning, status, done, suggestions, form),
       ),
-      el('p', { class: 'hint', text: 'Tap a Latin word to see what it means. Stuck? Tap a suggestion, or write in English.' }),
-      log,
-      el('footer', { class: 'chat-foot' }, storageWarning, status, done, suggestions, form),
+      notes,
     ),
   );
+
+  // Escape closes the sheet wherever focus is, so it still works after tabbing back into the chat.
+  // The listener only exists while the sheet is open, and leaving the screen removes it.
+  function closeOnEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape') setNotesOpen(false);
+  }
+
+  function setNotesOpen(open: boolean): void {
+    notes.classList.toggle('open', open);
+    notesToggle.setAttribute('aria-expanded', String(open));
+    if (open) document.addEventListener('keydown', closeOnEscape);
+    else document.removeEventListener('keydown', closeOnEscape);
+    (open ? notesClose : notesToggle).focus();
+  }
+  notesToggle.addEventListener('click', () => setNotesOpen(!notes.classList.contains('open')));
+  notesClose.addEventListener('click', () => setNotesOpen(false));
 
   /** Save the conversation; warn (until a later save works) if the browser won't keep it. */
   function save(): void {
     storageWarning.hidden = saveJson(store, key, transcript);
   }
 
+  function renderNotes(): void {
+    goalState.textContent = transcript.goalReached ? 'Done \u2713' : 'In progress';
+    goalState.classList.toggle('reached', transcript.goalReached);
+
+    const words = wordsMet(transcript, WORDS);
+    wordCount.textContent = words.length > 0 ? `(${words.length})` : '';
+    wordList.replaceChildren(
+      ...(words.length > 0
+        ? words.map((w) =>
+            el(
+              'li',
+              {},
+              el('span', { class: 'met-lemma', text: w.lemma, attrs: { lang: 'la' } }),
+              el('span', { class: 'met-meaning', text: w.meaning }),
+            ),
+          )
+        : [el('li', { class: 'empty', text: `Words from ${scene.speaker}\u2019s lines collect here.` })]),
+    );
+
+    const corrections = correctionsSoFar(transcript);
+    correctionList.replaceChildren(
+      ...(corrections.length > 0
+        ? corrections.map(correctionItem)
+        : [el('li', { class: 'empty', text: `No corrections yet. When ${scene.speaker} corrects you, it shows up here.` })]),
+    );
+  }
+
   function render(): void {
+    renderNotes();
     log.replaceChildren(...transcript.turns.map(renderTurn));
     done.hidden = !transcript.goalReached;
     suggestions.replaceChildren(
@@ -128,16 +201,18 @@ export function renderChat(root: HTMLElement, scene: Scene): () => void {
     return el(
       'ul',
       { class: 'corrections', attrs: { 'aria-label': 'Corrections' } },
-      ...(turn.corrections ?? []).map((c) =>
-        el(
-          'li',
-          {},
-          el('del', { text: c.youWrote, attrs: { lang: 'la' } }),
-          ' → ',
-          el('ins', { text: c.better, attrs: { lang: 'la' } }),
-          el('span', { class: 'why', text: c.why }),
-        ),
-      ),
+      ...(turn.corrections ?? []).map(correctionItem),
+    );
+  }
+
+  function correctionItem(c: Correction): HTMLLIElement {
+    return el(
+      'li',
+      {},
+      el('del', { text: c.youWrote, attrs: { lang: 'la' } }),
+      ' → ',
+      el('ins', { text: c.better, attrs: { lang: 'la' } }),
+      el('span', { class: 'why', text: c.why }),
     );
   }
 
@@ -278,5 +353,6 @@ export function renderChat(root: HTMLElement, scene: Scene): () => void {
   return () => {
     generation++;
     controller?.abort();
+    document.removeEventListener('keydown', closeOnEscape);
   };
 }
