@@ -4,7 +4,7 @@
 
 Learn Latin by chatting with Romans in short role-play scenes, with corrections and word meanings for complete beginners.
 
-**Try it: [salve-nathani.vercel.app](https://salve-nathani.vercel.app)**. Pick **Salvē!**, tap the suggestion *Salvē, Mārce!*, and send it. Mārcus answers in Latin; tap any word to see what it means. You can also write in English or broken Latin.
+**Try it: [salve-nathani.vercel.app](https://salve-nathani.vercel.app)**. Pick **Salvē!**, tap the suggestion *Salvē, Mārce!*, and send it. Mārcus answers in Latin; tap a word to see its meaning, when salvē knows it. You can also write in English or broken Latin.
 
 > The chat runs on the free tier of Google's Gemini API, so the whole site shares a daily allowance of messages (see [Limits](#limits)). If Gemini is busy, wait a moment and send again: your message goes back in the box.
 
@@ -23,10 +23,10 @@ Learn Latin by chatting with Romans in short role-play scenes, with corrections 
 
 - **Three scenes**, each with one goal: greet Mārcus in the Forum, buy bread from Iūlia at the market, answer the teacher's questions at school
 - **Every reply in simple Latin** with macrons, built mostly from an 82-word beginner list
-- **Tap any word** for its meaning, or **Show English** for the whole line
+- **Tap a word** for its meaning, taken from that reply's own glossary or the beginner word list. A word in neither (such as *est* in the opening line) says that no meaning is saved; **Show English** always translates the whole line
 - **Gentle corrections** under your line: what you wrote, a better version, and why
 - **Suggested replies** to tap when you're stuck, and starter phrases for the first message
-- **Scene notes**: the goal and whether you've reached it, every word you've met in the scene, and all your corrections. Beside the chat on wide screens, a sheet on phones
+- **Scene notes**: the goal and whether you've reached it, the words you've met in the scene (those with a known meaning), and all your corrections. Beside the chat on wide screens, a sheet on phones
 - **Scene complete** banner when you reach the goal, and progress badges on the scene list
 - Light and dark mode; works on phones
 
