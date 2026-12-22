@@ -78,7 +78,7 @@ describe('limitMessage', () => {
     ['visitor', 45, "You're sending messages quickly. Please wait a minute and try again."],
     ['visitor', 61, "You're sending messages quickly. Please wait 2 minutes and try again."],
     ['minute', 30, 'Lots of people are chatting right now. Please try again in a minute.'],
-    ['day', 3600, "salvē has used all of today's free messages. Please come back tomorrow."],
+    ['day', 3600, "salut has used all of today's free messages. Please come back tomorrow."],
   ])('%s, %i s -> %s', (name, retryAfterSeconds, message) => {
     expect(limitMessage({ name, retryAfterSeconds })).toBe(message);
   });

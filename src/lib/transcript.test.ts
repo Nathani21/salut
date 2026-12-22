@@ -13,26 +13,26 @@ import {
   startTranscript,
 } from './transcript.js';
 
-const scene = findScene('salve-forum')!;
+const scene = findScene('une-rencontre')!;
 
 const reply: ChatReply = {
-  reply: 'Salvē, Nathaniel! Quōmodo valēs?',
+  reply: 'Salut, Nathaniel ! Ça va ?',
   translation: 'Hello, Nathaniel! How are you?',
-  corrections: [{ youWrote: 'Nomen mihi es', better: 'Nōmen mihi est', why: '"est" means "is".' }],
-  glossary: [{ word: 'valēs', lemma: 'valeō', meaning: 'to be well' }],
-  suggestions: [{ latin: 'Bene valeō.', english: 'I am well.' }],
+  corrections: [{ youWrote: 'Je suis appelle', better: 'Je m\'appelle', why: '"My name is" is je m\'appelle.' }],
+  glossary: [{ word: 'va', lemma: 'aller', meaning: 'to go' }],
+  suggestions: [{ french: 'Je vais bien.', english: 'I am well.' }],
   goalReached: false,
 };
 
 describe('startTranscript', () => {
   it("opens with the character's line and the scene's starters", () => {
     const t = startTranscript(scene);
-    expect(t.sceneId).toBe('salve-forum');
+    expect(t.sceneId).toBe('une-rencontre');
     expect(t.goalReached).toBe(false);
     expect(t.turns).toEqual([
       {
         role: 'character',
-        text: scene.opening.latin,
+        text: scene.opening.french,
         translation: scene.opening.english,
         glossary: [],
         suggestions: scene.starters,
@@ -43,11 +43,11 @@ describe('startTranscript', () => {
 });
 
 describe('a conversation', () => {
-  const asked = addLearnerTurn(startTranscript(scene), '  Nomen mihi es Nathaniel  ');
+  const asked = addLearnerTurn(startTranscript(scene), '  Je suis appelle Nathaniel  ');
   const answered = addReply(asked, reply);
 
   it('adds the learner line, trimmed, and offers no suggestions while waiting', () => {
-    expect(asked.turns[1]).toEqual({ role: 'learner', text: 'Nomen mihi es Nathaniel' });
+    expect(asked.turns[1]).toEqual({ role: 'learner', text: 'Je suis appelle Nathaniel' });
     expect(currentSuggestions(asked)).toEqual([]);
   });
 
@@ -69,23 +69,23 @@ describe('a conversation', () => {
   });
 
   it('remembers once the goal was reached', () => {
-    const done = addReply(addLearnerTurn(answered, 'Valē!'), { ...reply, goalReached: true });
+    const done = addReply(addLearnerTurn(answered, 'Au revoir !'), { ...reply, goalReached: true });
     expect(done.goalReached).toBe(true);
-    const after = addReply(addLearnerTurn(done, 'Salvē iterum!'), reply);
+    const after = addReply(addLearnerTurn(done, 'Salut encore !'), reply);
     expect(after.goalReached).toBe(true);
   });
 
   it('sends only role and text, oldest first', () => {
     expect(requestMessages(answered)).toEqual([
-      { role: 'character', text: scene.opening.latin },
-      { role: 'learner', text: 'Nomen mihi es Nathaniel' },
+      { role: 'character', text: scene.opening.french },
+      { role: 'learner', text: 'Je suis appelle Nathaniel' },
       { role: 'character', text: reply.reply },
     ]);
   });
 
   it('sends at most the request limit of messages', () => {
     let t = startTranscript(scene);
-    for (let i = 0; i < 20; i++) t = addReply(addLearnerTurn(t, `Salvē ${i}`), reply);
+    for (let i = 0; i < 20; i++) t = addReply(addLearnerTurn(t, `Salut ${i}`), reply);
     expect(requestMessages(t).length).toBe(LIMITS.maxMessages);
   });
 
@@ -110,8 +110,8 @@ describe('learnerTextProblem', () => {
 
 describe('removeLastLearnerTurn', () => {
   it('takes back the last learner line and returns its text', () => {
-    const asked = addLearnerTurn(startTranscript(scene), 'Salvē!');
-    expect(removeLastLearnerTurn(asked)).toEqual({ transcript: startTranscript(scene), text: 'Salvē!' });
+    const asked = addLearnerTurn(startTranscript(scene), 'Salut !');
+    expect(removeLastLearnerTurn(asked)).toEqual({ transcript: startTranscript(scene), text: 'Salut !' });
   });
 
   it('does nothing when the character spoke last', () => {
@@ -121,7 +121,7 @@ describe('removeLastLearnerTurn', () => {
 
 describe('keeping long conversations small', () => {
   let full = startTranscript(scene);
-  for (let i = 0; i < MAX_SAVED_TURNS; i++) full = addReply(addLearnerTurn(full, `Salvē ${i}`), reply);
+  for (let i = 0; i < MAX_SAVED_TURNS; i++) full = addReply(addLearnerTurn(full, `Salut ${i}`), reply);
 
   it(`keeps at most ${MAX_SAVED_TURNS} turns after a reply, dropping the oldest`, () => {
     expect(full.turns.length).toBe(MAX_SAVED_TURNS);
@@ -129,29 +129,29 @@ describe('keeping long conversations small', () => {
   });
 
   it('drops nothing when the learner sends, so a failed send can go back exactly', () => {
-    const sending = addLearnerTurn(full, 'Valē!');
+    const sending = addLearnerTurn(full, 'Au revoir !');
     expect(sending.turns.length).toBe(MAX_SAVED_TURNS + 1);
     expect(sending.turns.slice(0, MAX_SAVED_TURNS)).toEqual(full.turns);
     expect(removeLastLearnerTurn(sending)?.transcript).toEqual(full);
   });
 
   it('saves and reloads a full conversation with a message still waiting', () => {
-    const sending = addLearnerTurn(full, 'Valē!');
-    expect(parseTranscript(JSON.parse(JSON.stringify(sending)), 'salve-forum')).toEqual(sending);
+    const sending = addLearnerTurn(full, 'Au revoir !');
+    expect(parseTranscript(JSON.parse(JSON.stringify(sending)), 'une-rencontre')).toEqual(sending);
   });
 });
 
 describe('parseTranscript', () => {
-  const saved = addReply(addLearnerTurn(startTranscript(scene), 'Nomen mihi es Nathaniel'), reply);
+  const saved = addReply(addLearnerTurn(startTranscript(scene), 'Je suis appelle Nathaniel'), reply);
 
   it('reads back a saved conversation exactly (through JSON, like localStorage)', () => {
-    expect(parseTranscript(JSON.parse(JSON.stringify(saved)), 'salve-forum')).toEqual(saved);
+    expect(parseTranscript(JSON.parse(JSON.stringify(saved)), 'une-rencontre')).toEqual(saved);
   });
 
   it.each<[string, unknown]>([
     ['nothing', null],
     ['a string', 'hello'],
-    ['another scene', { ...saved, sceneId: 'in-foro' }],
+    ['another scene', { ...saved, sceneId: 'a-la-boulangerie' }],
     ['no goalReached', { ...saved, goalReached: 'yes' }],
     ['no turns', { ...saved, turns: [] }],
     ['turns not a list', { ...saved, turns: {} }],
@@ -159,19 +159,19 @@ describe('parseTranscript', () => {
     ['an empty line', { ...saved, turns: [{ role: 'learner', text: ' ' }] }],
     ['a learner line too long', { ...saved, turns: [{ role: 'learner', text: 'a'.repeat(LIMITS.maxMessageLength + 1) }] }],
     ['a character line too long', { ...saved, turns: [{ role: 'character', text: 'a'.repeat(LIMITS.maxReplyLength + 1), glossary: [], suggestions: [] }] }],
-    ['a glossary that is not a list', { ...saved, turns: [{ role: 'character', text: 'Salvē', glossary: 'x', suggestions: [] }] }],
-    ['corrections that are not a list', { ...saved, turns: [{ role: 'learner', text: 'Salvē', corrections: 'x' }] }],
+    ['a glossary that is not a list', { ...saved, turns: [{ role: 'character', text: 'Salut', glossary: 'x', suggestions: [] }] }],
+    ['corrections that are not a list', { ...saved, turns: [{ role: 'learner', text: 'Salut', corrections: 'x' }] }],
     ['too many turns', { ...saved, turns: Array.from({ length: MAX_SAVED_TURNS + 2 }, () => ({ role: 'learner', text: 'x' })) }],
-    ['a turn that is not an object', { ...saved, turns: ['Salvē'] }],
+    ['a turn that is not an object', { ...saved, turns: ['Salut'] }],
     ['a turn with no text', { ...saved, turns: [{ role: 'learner' }] }],
     ['a turn whose text is not a string', { ...saved, turns: [{ role: 'learner', text: 42 }] }],
-    ['suggestions that are not a list', { ...saved, turns: [{ role: 'character', text: 'Salvē', glossary: [], suggestions: 'x' }] }],
+    ['suggestions that are not a list', { ...saved, turns: [{ role: 'character', text: 'Salut', glossary: [], suggestions: 'x' }] }],
   ])('rejects %s', (_, data) => {
-    expect(parseTranscript(data, 'salve-forum')).toBe(null);
+    expect(parseTranscript(data, 'une-rencontre')).toBe(null);
   });
 
   it('drops broken list items but keeps the conversation', () => {
-    const data = { ...saved, turns: [{ role: 'character', text: 'Salvē', glossary: [null, { word: 'salvē' }], suggestions: [] }] };
-    expect(parseTranscript(data, 'salve-forum')?.turns[0]?.glossary).toEqual([]);
+    const data = { ...saved, turns: [{ role: 'character', text: 'Salut', glossary: [null, { word: 'salut' }], suggestions: [] }] };
+    expect(parseTranscript(data, 'une-rencontre')?.turns[0]?.glossary).toEqual([]);
   });
 });

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { ChatReply, ChatRequest } from '../lib/chat.js';
 import { sendChat } from './api.js';
 
-const request: ChatRequest = { sceneId: 'salve-forum', messages: [{ role: 'learner', text: 'Salvē!' }] };
+const request: ChatRequest = { sceneId: 'une-rencontre', messages: [{ role: 'learner', text: 'Salut !' }] };
 const reply: ChatReply = {
-  reply: 'Salvē!',
+  reply: 'Salut !',
   translation: 'Hello!',
   corrections: [],
   glossary: [],
@@ -53,7 +53,7 @@ describe('sendChat', () => {
     }) as typeof globalThis.fetch;
     expect(await sendChat(request, fetch)).toEqual({
       ok: false,
-      error: 'Could not reach salve. Check your connection and try again.',
+      error: 'Could not reach salut. Check your connection and try again.',
     });
   });
 });

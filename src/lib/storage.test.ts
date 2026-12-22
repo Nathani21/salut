@@ -27,8 +27,8 @@ const brokenStore: KeyValueStore = {
 describe('storage', () => {
   it('saves and loads JSON', () => {
     const store = memoryStore();
-    expect(saveJson(store, 'k', { a: [1, 'ā'] })).toBe(true);
-    expect(loadJson(store, 'k')).toEqual({ a: [1, 'ā'] });
+    expect(saveJson(store, 'k', { a: [1, 'é'] })).toBe(true);
+    expect(loadJson(store, 'k')).toEqual({ a: [1, 'é'] });
   });
 
   it('returns null for nothing saved and for broken JSON', () => {
@@ -54,6 +54,6 @@ describe('storage', () => {
   });
 
   it('keys conversations by scene', () => {
-    expect(chatKey('in-foro')).toBe('salve:chat:in-foro');
+    expect(chatKey('a-la-boulangerie')).toBe('salut:chat:a-la-boulangerie');
   });
 });

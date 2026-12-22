@@ -2,7 +2,7 @@ import { el } from './dom.js';
 
 export type Section = 'scenes' | 'about';
 
-export const REPO_URL = 'https://github.com/Nathani21/salve';
+export const REPO_URL = 'https://github.com/Nathani21/salut';
 
 /**
  * The app frame: a sidebar with the wordmark and the sections (a bar along the top on
@@ -25,7 +25,7 @@ export function renderShell(root: HTMLElement, active: Section, focus: boolean):
       el(
         'header',
         { class: 'sidebar' },
-        el('a', { class: 'brand', text: 'salvē', attrs: { href: '#/', lang: 'la' } }),
+        el('a', { class: 'brand', text: 'salut', attrs: { href: '#/', lang: 'fr' } }),
         el(
           'nav',
           { attrs: { 'aria-label': 'Sections' } },

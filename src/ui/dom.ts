@@ -1,6 +1,6 @@
 /**
  * A tiny helper for building elements. Text always goes in through textContent (never
- * innerHTML), so Latin from the AI or from storage can't inject markup.
+ * innerHTML), so French from the AI or from storage can't inject markup.
  */
 
 type Child = Node | string | null | undefined | false;

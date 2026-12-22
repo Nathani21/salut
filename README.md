@@ -1,29 +1,29 @@
-[![Tests](https://github.com/Nathani21/salve/actions/workflows/tests.yml/badge.svg)](https://github.com/Nathani21/salve/actions/workflows/tests.yml)
+[![Tests](https://github.com/Nathani21/salut/actions/workflows/tests.yml/badge.svg)](https://github.com/Nathani21/salut/actions/workflows/tests.yml)
 
-# salvē
+# salut
 
-Learn Latin by chatting with Romans in short role-play scenes, with corrections and word meanings for complete beginners.
+Get your French back by chatting in short role-play scenes in Paris, with corrections and word meanings. Made for people who learned some French at school and forgot most of it.
 
-**Try it: [salve-nathani.vercel.app](https://salve-nathani.vercel.app)**. Pick **Salvē!**, tap the suggestion *Salvē, Mārce!*, and send it. Mārcus answers in Latin; tap a word to see its meaning, when salvē knows it. You can also write in English or broken Latin.
+**Try it: [salut-nathani.vercel.app](https://salut-nathani.vercel.app)**. Pick **Au café**, tap the suggestion *Bonjour ! Je voudrais un café, s'il vous plaît.*, and send it. Camille answers in French; tap a word to see its meaning, when salut knows it. You can also write in English or broken French.
 
 > The chat runs on the free tier of Google's Gemini API, so the whole site shares a daily allowance of messages (see [Limits](#limits)). If Gemini is busy, wait a moment and send again: your message goes back in the box.
 
-![The chat screen: Mārcus's lines in Latin with a word meaning open, the learner's line with a correction, suggested replies, and the Scene notes panel with the goal, words met and corrections](docs/screenshot-chat.png)
+![The chat screen: Camille's lines in French with a word meaning open, the learner's line with a correction, suggested replies, and the Scene notes panel with the goal, words met and corrections](docs/screenshot-chat.png)
 
 ![On a phone: the chat, and the Scene notes sheet opened with the Notes button](docs/screenshot-phone.png)
 
 ## Honesty and privacy
 
-- Replies are written by an AI, so they can contain mistakes, in the Latin too.
+- Replies are written by an AI, so they can contain mistakes, in the French too.
 - Your messages are sent to Google to get each reply, on the free tier, where Google may use them to improve its products. Please don't type personal information.
 - Conversations are saved only in your browser (`localStorage`). "Start over" deletes a scene's conversation.
 - The server doesn't store or log what you write. To share the daily messages fairly it counts messages per visitor using a hash of the IP address (never the address itself), kept for up to a day.
 
 ## Features
 
-- **Three scenes**, each with one goal: greet Mārcus in the Forum, buy bread from Iūlia at the market, answer the teacher's questions at school
-- **Every reply in simple Latin** with macrons, built mostly from an 82-word beginner list
-- **Tap a word** for its meaning, taken from that reply's own glossary or the beginner word list. A word in neither (such as *est* in the opening line) says that no meaning is saved; **Show English** always translates the whole line
+- **Six scenes**, each with one goal: meet Inès in a park, order at a café, buy bread, find your way in the metro, get through passport control, check in at a hotel
+- **Every reply in simple French** (level A1 to A2), built mostly from a 115-word everyday list. Friends say *tu*; everyone else says *vous*
+- **Tap a word** for its meaning, taken from that reply's own glossary or the word list. Forms lead to their word (*voudrais* to *vouloir*), *l'addition* is two words, and nouns show their gender (*une baguette*). A word in neither place says that no meaning is saved; **Show English** translates the whole line
 - **Gentle corrections** under your line: what you wrote, a better version, and why
 - **Suggested replies** to tap when you're stuck, and starter phrases for the first message
 - **Scene notes**: the goal and whether you've reached it, the words you've met in the scene (those with a known meaning), and all your corrections. Beside the chat on wide screens, a sheet on phones
@@ -32,23 +32,23 @@ Learn Latin by chatting with Romans in short role-play scenes, with corrections 
 
 ## What a turn looks like
 
-You write (Latin, broken Latin or English):
+You write (French, broken French or English):
 
 ```text
-Nomen mihi es Lucia
+Je veux un baguette
 ```
 
 The server asks Gemini for an answer in a fixed JSON shape and checks it before the browser sees it:
 
 ```json
 {
-  "reply": "Salvē, Lūcia! Quōmodo valēs?",
-  "translation": "Hello, Lucia! How are you?",
+  "reply": "Très bien, une baguette. Et avec ça ?",
+  "translation": "Very good, a baguette. Anything else?",
   "corrections": [
-    { "youWrote": "Nomen mihi es", "better": "Nōmen mihi est", "why": "\"est\" means \"is\"; \"es\" means \"you are\"." }
+    { "youWrote": "un baguette", "better": "une baguette", "why": "Baguette is feminine, so it takes une." }
   ],
-  "glossary": [{ "word": "Quōmodo", "lemma": "quōmodo", "meaning": "how" }],
-  "suggestions": [{ "latin": "Bene valeō, et tū?", "english": "I am well, and you?" }],
+  "glossary": [{ "word": "bien", "lemma": "bien", "meaning": "well, good" }],
+  "suggestions": [{ "french": "C'est tout, merci !", "english": "That's all, thank you!" }],
   "goalReached": false
 }
 ```
@@ -58,8 +58,8 @@ The server asks Gemini for an answer in a fixed JSON shape and checks it before 
 You need Node 26, a free [Gemini API key](https://aistudio.google.com) and the [Vercel CLI](https://vercel.com/docs/cli), which runs the site and the `api/` function together.
 
 ```bash
-git clone https://github.com/Nathani21/salve.git
-cd salve
+git clone https://github.com/Nathani21/salut.git
+cd salut
 npm ci
 npm install --global vercel
 cp .env.example .env      # then fill in GEMINI_API_KEY
@@ -73,7 +73,7 @@ vercel dev                # http://localhost:3000
 ## Run the tests
 
 ```bash
-npm test          # 256 tests (Vitest)
+npm test          # 306 tests (Vitest)
 npm run build     # type-check, then build the site into dist/
 ```
 
@@ -106,14 +106,16 @@ Only valid requests count. If Upstash is unreachable, messages are allowed, beca
 
 ## Roadmap
 
+- **Listening:** hear each line, with the French voices built into browsers and phones
 - **Words and review:** save words from chats and review them with spaced repetition
 - **Streak and daily goal**
-- **More scenes**, and a strict mode for learners who want Latin only
+- **More scenes**, and a strict mode for learners who want French only
 - **Accounts**, so progress follows you between devices
-- **Speaking:** a voice "call" in Latin, one day
+- **Speaking:** a voice "call" in French, one day
 
 ## Credits
 
+- salut began as **salvē**, the same idea for Latin. That version is the [v1.0 release](https://github.com/Nathani21/salut/releases/tag/v1.0)
 - Replies by [Google Gemini](https://ai.google.dev); rate limiting by [Upstash](https://upstash.com); hosted on [Vercel](https://vercel.com)
 - The icon's "s" is drawn from [Crimson Text](https://fonts.google.com/specimen/Crimson+Text) (SIL Open Font License)
 

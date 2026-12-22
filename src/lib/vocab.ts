@@ -1,4 +1,4 @@
-import { stripMacrons } from './latin.js';
+import { straightApostrophes, stripAccents } from './french.js';
 
 /**
  * Vocabulary types and the rules every word in the word list must follow.
@@ -6,64 +6,83 @@ import { stripMacrons } from './latin.js';
  * so a typo in the data fails CI instead of reaching the site.
  */
 
-/** Masculine, feminine, neuter, or common (either m or f, like `cīvis`: dictionaries mark it "c."). */
-export type Gender = 'm' | 'f' | 'n' | 'c';
-export type Declension = 1 | 2 | 3 | 4 | 5;
-/** '3io' is the third conjugation with -iō verbs (capiō, capere). */
-export type Conjugation = 1 | 2 | 3 | '3io' | 4 | 'irregular';
+/** Masculine, feminine, or both ("un touriste, une touriste"). */
+export type Gender = 'm' | 'f' | 'mf';
 
 interface BaseWord {
-  /** Lowercase, no macrons; also the audio file name. Homographs get a suffix: `liber-book`. */
+  /** Lowercase, no accents or apostrophes. Homographs get a suffix: `ou-where`. */
   id: string;
-  /** Dictionary headword with macrons: `puella`, `amō`, `bonus`. */
+  /** Dictionary headword: `café`, `être`, `bon`. Straight apostrophes. */
   lemma: string;
   /** English meanings, most common first. */
   meanings: string[];
+  /** Other forms that should show this word when tapped: `les` and `l'` for `le`, `belles` for `beau`. */
+  forms?: string[];
 }
 
 export interface Noun extends BaseWord {
   pos: 'noun';
-  /** Genitive singular (gives the stem): `puellae`, `rēgis`. */
-  genitive: string;
   gender: Gender;
-  declension: Declension;
+  /** Only used in the plural: `vacances`. */
+  pluralOnly?: boolean;
 }
 
 export interface Verb extends BaseWord {
   pos: 'verb';
-  /** Principal parts, first one = lemma: `amō, amāre, amāvī, amātum` (3 parts if there is no supine). */
-  parts: string[];
-  conjugation: Conjugation;
+  /** Present tense for je, tu, il/elle, nous, vous, ils/elles: `suis, es, est, sommes, êtes, sont`. */
+  present: string[];
 }
 
 export interface Adjective extends BaseWord {
   pos: 'adjective';
-  /** Masculine, feminine, neuter (`bonus, bona, bonum`) or two forms (`fortis, forte`). */
-  forms: string[];
+  /** Feminine singular: `bonne`. The same as the lemma when it doesn't change (`rouge`). */
+  feminine: string;
 }
 
 export interface OtherWord extends BaseWord {
-  pos: 'adverb' | 'preposition' | 'conjunction' | 'pronoun' | 'interjection';
+  pos: 'adverb' | 'preposition' | 'conjunction' | 'pronoun' | 'determiner' | 'number' | 'interjection';
 }
 
 export type Word = Noun | Verb | Adjective | OtherWord;
 
-/** Latin letters, with macrons as single precomposed characters (NFC). */
-const LATIN_WORD = /^[a-zA-ZāēīōūȳĀĒĪŌŪȲ]+$/;
+/** French letters as single precomposed characters (NFC), with - or ' inside, and ' at the end ("l'"). */
+const FRENCH_WORD = /^[a-zàâäçéèêëîïôöùûüÿœæ]+(?:['-][a-zàâäçéèêëîïôöùûüÿœæ]+)*'?$/i;
 const ID = /^[a-z]+(-[a-z]+)*$/;
 
-/** The id a lemma should have: `amō` -> `amo`. */
+/** The id a lemma should have: `café` -> `cafe`, `aujourd'hui` -> `aujourdhui`. */
 export function baseId(lemma: string): string {
-  return stripMacrons(lemma).toLowerCase();
+  return stripAccents(straightApostrophes(lemma)).replace(/'/g, '').toLowerCase();
+}
+
+/** The headword as shown to the learner: nouns carry their gender, "un café", "une baguette" ("les vacances" if plural only). */
+export function headword(word: Word): string {
+  if (word.pos !== 'noun') return word.lemma;
+  if (word.pluralOnly) return `les ${word.lemma}`;
+  const article = { m: 'un', f: 'une', mf: 'un/une' }[word.gender];
+  return `${article} ${word.lemma}`;
+}
+
+/** Every spelling that belongs to a word: the lemma, its listed forms, and regular -s plurals of nouns and adjectives. */
+export function wordForms(word: Word): string[] {
+  const forms = [word.lemma, ...(word.forms ?? [])];
+  if (word.pos === 'verb') forms.push(...word.present);
+  if (word.pos === 'adjective') forms.push(word.feminine);
+  if (word.pos === 'noun' || word.pos === 'adjective') {
+    const singular = word.pos === 'adjective' ? [word.lemma, word.feminine] : [word.lemma];
+    forms.push(...singular.filter((form) => !/[sxz]$/.test(form)).map((form) => `${form}s`));
+  }
+  return [...new Set(forms)];
 }
 
 /**
  * Every problem found in a word list, as readable messages (empty = all good).
- * Checks ids, Latin spelling, meanings, and the forms each part of speech needs.
+ * Checks ids, spelling, meanings, the forms each part of speech needs, and that no
+ * spelling belongs to two words (a tapped word shows only one meaning).
  */
 export function checkWords(words: readonly Word[]): string[] {
   const problems: string[] = [];
   const seen = new Set<string>();
+  const owners = new Map<string, string>();
 
   words.forEach((word, index) => {
     const where = `word ${index + 1} (${word.id || '?'})`;
@@ -71,31 +90,28 @@ export function checkWords(words: readonly Word[]): string[] {
 
     if (!ID.test(word.id)) add('id must be lowercase letters, with optional -suffix');
     if (seen.has(word.id)) add('duplicate id');
+    const isNew = !seen.has(word.id);
     seen.add(word.id);
 
-    if (!LATIN_WORD.test(word.lemma)) add(`lemma "${word.lemma}" has characters that are not Latin letters`);
+    if (!FRENCH_WORD.test(word.lemma)) add(`lemma "${word.lemma}" is not a French word`);
     const base = baseId(word.lemma);
     if (word.id !== base && !word.id.startsWith(`${base}-`)) add(`id should be "${base}" (or "${base}-something")`);
 
     if (word.meanings.length === 0) add('needs at least one meaning');
     if (word.meanings.some((m) => m.trim() === '' || m !== m.trim())) add('meanings must be non-empty and trimmed');
 
-    switch (word.pos) {
-      case 'noun':
-        if (!LATIN_WORD.test(word.genitive)) add(`genitive "${word.genitive}" has characters that are not Latin letters`);
-        break;
-      case 'verb':
-        if (word.parts.length < 3 || word.parts.length > 4) add('verbs need 3 or 4 principal parts');
-        if (word.parts[0] !== word.lemma) add('first principal part must equal the lemma');
-        if (word.parts.some((p) => !LATIN_WORD.test(p))) add('principal parts must be Latin letters');
-        break;
-      case 'adjective':
-        if (word.forms.length < 2 || word.forms.length > 3) add('adjectives need 2 or 3 forms');
-        if (word.forms[0] !== word.lemma) add('first form must equal the lemma');
-        if (word.forms.some((f) => !LATIN_WORD.test(f))) add('forms must be Latin letters');
-        break;
-      default:
-        break;
+    if (word.forms?.some((f) => !FRENCH_WORD.test(f))) add('forms must be French words');
+    if (word.pos === 'verb') {
+      if (word.present.length !== 6) add('verbs need 6 present-tense forms');
+      if (word.present.some((f) => !FRENCH_WORD.test(f))) add('present-tense forms must be French words');
+    }
+    if (word.pos === 'adjective' && !FRENCH_WORD.test(word.feminine)) add('the feminine must be a French word');
+
+    if (!isNew) return;
+    for (const form of wordForms(word)) {
+      const owner = owners.get(form.toLowerCase());
+      if (owner) add(`"${form}" already belongs to "${owner}"`);
+      else owners.set(form.toLowerCase(), word.id);
     }
   });
 

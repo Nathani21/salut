@@ -15,13 +15,13 @@ export function startApp(root: HTMLElement): void {
     const route = parseRoute(location.hash);
     const scene = route.page === 'scene' ? findScene(route.sceneId) : undefined;
     if (scene) {
-      document.title = `${scene.title} — salvē`;
+      document.title = `${scene.title} — salut`;
       close = renderChat(renderShell(root, 'scenes', true), scene);
     } else if (route.page === 'about') {
-      document.title = 'About — salvē';
+      document.title = 'About — salut';
       renderAbout(renderShell(root, 'about', false));
     } else {
-      document.title = 'salvē — chat in Latin';
+      document.title = 'salut — chat in French';
       renderPicker(renderShell(root, 'scenes', false));
     }
     window.scrollTo(0, 0);

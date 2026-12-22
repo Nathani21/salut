@@ -20,7 +20,7 @@ export async function sendChat(
       signal,
     });
   } catch {
-    return err('Could not reach salve. Check your connection and try again.');
+    return err('Could not reach salut. Check your connection and try again.');
   }
 
   let body: unknown;

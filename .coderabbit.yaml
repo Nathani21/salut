@@ -23,10 +23,14 @@ reviews:
         Pure logic. Must not touch the DOM, window, document or localStorage.
         Every exported function needs a doc comment and tests in a matching .test.ts file.
         Time and randomness must be passed in as parameters.
-    - path: "src/lib/latin.ts"
+    - path: "src/lib/french.ts"
       instructions: >-
-        Latin text helpers. Must handle macrons both as precomposed letters (ā) and as a
-        combining mark (a + U+0304), and must not change other accents.
+        French text helpers. Must handle accents both as precomposed letters (é) and as a
+        combining mark (e + U+0301), and the œ and æ ligatures.
+    - path: "src/lib/gloss.ts"
+      instructions: >-
+        Splits French lines into tappable words. Joining the tokens must always give the line
+        back; accents must count when words are compared (ou is not où).
     - path: "src/lib/srs.ts"
       instructions: >-
         Spaced repetition (SM-2). review() must never change its input card, ease must stay
@@ -36,16 +40,17 @@ reviews:
         Word types and checkWords. Every rule in checkWords needs a test with a bad example.
     - path: "src/data/**"
       instructions: >-
-        Latin vocabulary data. Check Latin spelling, macrons (long vowels), genitives,
-        genders, declensions, conjugations and principal parts against standard dictionaries.
+        French vocabulary data. Check spelling, accents, noun genders, feminine adjectives and
+        the six present-tense forms of each verb against standard dictionaries.
     - path: "src/lib/chat.ts"
       instructions: >-
         Shared by the page and the server. Treat request bodies and AI answers as untrusted:
         every field checked, limits enforced, and every rejection covered by a test.
     - path: "src/data/scenes.ts"
       instructions: >-
-        Role-play scenes for total beginners. Check the Latin (macrons, grammar) of openings
-        and focus phrases, and that goals are reachable in a few short messages.
+        Role-play scenes at level A1 to A2. Check the French (grammar, accents, natural everyday
+        phrasing, consistent tu or vous) of openings, focus phrases and starters, and that goals
+        are reachable in a few short messages.
     - path: "src/server/**/*.ts"
       instructions: >-
         Server code for the Vercel function. The API key must only travel in a request header

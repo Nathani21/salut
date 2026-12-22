@@ -2,23 +2,40 @@ import { describe, expect, it } from 'vitest';
 import { WORDS } from '../data/words.js';
 import { lookupWord, tokenize, wordKey } from './gloss.js';
 
+/** Just the tappable words of a line. */
+const wordsOf = (line: string) => tokenize(line).filter((t) => t.isWord).map((t) => t.text);
+
 describe('tokenize', () => {
   it('splits words from spaces and punctuation', () => {
-    expect(tokenize('Salvē, Nathaniel!')).toEqual([
-      { text: 'Salvē', isWord: true },
+    expect(tokenize('Salut, Inès !')).toEqual([
+      { text: 'Salut', isWord: true },
       { text: ', ', isWord: false },
-      { text: 'Nathaniel', isWord: true },
-      { text: '!', isWord: false },
+      { text: 'Inès', isWord: true },
+      { text: ' !', isWord: false },
     ]);
   });
 
-  it('gives the line back when the tokens are joined', () => {
-    const line = 'Quid est nōmen tibi? Ego sum Mārcus.';
-    expect(tokenize(line).map((t) => t.text).join('')).toBe(line);
+  it.each<[string, string[]]>([
+    ["L'addition, s'il vous plaît.", ["L'", 'addition', "s'", 'il', 'vous', 'plaît']],
+    ['J\u2019habite à Paris', ['J\u2019', 'habite', 'à', 'Paris']],
+    ["Qu'est-ce que c'est ?", ["Qu'", 'est-ce', 'que', "c'", 'est']],
+    ['Voulez-vous un thé ?', ['Voulez', 'vous', 'un', 'thé']],
+    ["Aujourd'hui, le petit-déjeuner est là-bas.", ["Aujourd'hui", 'le', 'petit-déjeuner', 'est', 'là-bas']],
+    ['Est-celui', ['Est', 'celui']],
+    ["l' eau", ['l', 'eau']],
+    ['Un cœur, dix-sept œufs', ['Un', 'cœur', 'dix', 'sept', 'œufs']],
+  ])('finds the words of "%s"', (line, words) => {
+    expect(wordsOf(line)).toEqual(words);
   });
 
-  it('keeps a macron typed as a separate mark inside its word (NFC)', () => {
-    expect(tokenize('salvē')).toEqual([{ text: 'salvē', isWord: true }]);
+  it('gives the line back when the tokens are joined', () => {
+    for (const line of ["« Qu'est-ce que tu prends ? » dit l'homme.", "' - l' -ce", 'Ça va\u00a0?']) {
+      expect(tokenize(line).map((t) => t.text).join('')).toBe(line);
+    }
+  });
+
+  it('keeps an accent typed as a separate mark inside its word (NFC)', () => {
+    expect(tokenize('cafe\u0301')).toEqual([{ text: 'café', isWord: true }]);
   });
 
   it('returns nothing for an empty line', () => {
@@ -27,25 +44,41 @@ describe('tokenize', () => {
 });
 
 describe('wordKey', () => {
-  it('ignores macrons and case', () => {
-    expect(wordKey('Salvē')).toBe('salve');
-    expect(wordKey('MĀRCUS')).toBe('marcus');
+  it('ignores case and the kind of apostrophe', () => {
+    expect(wordKey('L\u2019')).toBe("l'");
+    expect(wordKey('ÊTES')).toBe('êtes');
+  });
+
+  it('keeps accents, which change the meaning', () => {
+    expect(wordKey('ou')).not.toBe(wordKey('où'));
   });
 });
 
 describe('lookupWord', () => {
-  const glossary = [{ word: 'valēs', lemma: 'valeō', meaning: 'to be well' }];
+  const glossary = [{ word: 'va', lemma: 'aller', meaning: 'goes' }];
 
-  it("uses the reply's glossary first, ignoring macrons and case", () => {
-    expect(lookupWord('Vales', glossary, WORDS)).toEqual(glossary[0]);
+  it("uses the reply's glossary first, ignoring case", () => {
+    expect(lookupWord('Va', glossary, WORDS)).toEqual(glossary[0]);
   });
 
-  it('falls back to the beginner word list', () => {
-    expect(lookupWord('Puella', [], WORDS)).toEqual({ word: 'Puella', lemma: 'puella', meaning: 'girl' });
+  it('falls back to the word list, showing a noun with its gender', () => {
+    expect(lookupWord('Baguettes', [], WORDS)).toEqual({ word: 'Baguettes', lemma: 'une baguette', meaning: 'baguette' });
+  });
+
+  it.each([
+    ['est', 'être'],
+    ['suis', 'être'],
+    ['voudrais', 'vouloir'],
+    ['l\u2019', 'le'],
+    ['bonne', 'bon'],
+    ['où', 'où'],
+    ['ou', 'ou'],
+  ])('finds the form "%s" under "%s"', (form, lemma) => {
+    expect(lookupWord(form, [], WORDS)?.lemma).toBe(lemma);
   });
 
   it('joins all meanings from the word list', () => {
-    expect(lookupWord('via', [], WORDS)?.meaning).toBe('road, way');
+    expect(lookupWord('pardon', [], WORDS)?.meaning).toBe('sorry, excuse me');
   });
 
   it('returns null for an unknown word', () => {

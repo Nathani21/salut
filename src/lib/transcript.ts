@@ -51,10 +51,10 @@ export function startTranscript(scene: Scene): Transcript {
     turns: [
       {
         role: 'character',
-        text: scene.opening.latin,
+        text: scene.opening.french,
         translation: scene.opening.english,
         glossary: [],
-        suggestions: scene.starters.map((p) => ({ latin: p.latin, english: p.english })),
+        suggestions: scene.starters.map((p) => ({ french: p.french, english: p.english })),
       },
     ],
     goalReached: false,

@@ -1,9 +1,9 @@
 import type { GlossaryEntry } from './chat.js';
-import { stripMacrons } from './latin.js';
-import type { Word } from './vocab.js';
+import { straightApostrophes } from './french.js';
+import { headword, wordForms, type Word } from './vocab.js';
 
 /**
- * Tap-a-word: split a Latin line into words and the bits between them, and find a word's
+ * Tap-a-word: split a French line into words and the bits between them, and find a word's
  * meaning, first in the reply's own glossary, then in the beginner word list.
  */
 
@@ -13,18 +13,32 @@ export interface Token {
   isWord: boolean;
 }
 
-/** The line split into words (letters, including ā, ē, …) and the text between them. Joining the tokens gives the line back. */
+/**
+ * One tappable word. In order:
+ *  - words that keep their apostrophe or hyphen, because the parts alone mean something else;
+ *  - a shortened word before a vowel, with its apostrophe: l'eau is "l'" + "eau";
+ *  - any run of letters, so "voulez-vous" is "voulez" + "vous".
+ */
+const WORD =
+  /(?:aujourd['’]hui|quelqu['’]un|est-ce|peut-être|là-bas|rendez-vous|petit-déjeuner|petits-déjeuners|après-midi|week-end|week-ends|grand-mère|grand-père)(?!\p{L})|(?:jusqu|lorsqu|puisqu|qu|[cdjlmnst])['’](?=\p{L})|\p{L}+/giu;
+
+/** The line split into words and the text between them. Joining the tokens gives the line back. */
 export function tokenize(line: string): Token[] {
-  return line
-    .normalize('NFC')
-    .split(/(\p{L}+)/u)
-    .filter((part) => part !== '')
-    .map((part) => ({ text: part, isWord: /^\p{L}+$/u.test(part) }));
+  const text = line.normalize('NFC');
+  const tokens: Token[] = [];
+  let end = 0;
+  for (const match of text.matchAll(WORD)) {
+    if (match.index > end) tokens.push({ text: text.slice(end, match.index), isWord: false });
+    tokens.push({ text: match[0], isWord: true });
+    end = match.index + match[0].length;
+  }
+  if (end < text.length) tokens.push({ text: text.slice(end), isWord: false });
+  return tokens;
 }
 
-/** How words are compared: no macrons, lowercase ("Salvē" matches "salve"). */
+/** How words are compared: lowercase, straight apostrophes. Accents count: "ou" (or) is not "où" (where). */
 export function wordKey(word: string): string {
-  return stripMacrons(word.normalize('NFC')).toLowerCase();
+  return straightApostrophes(word.normalize('NFC')).toLowerCase();
 }
 
 /** The meaning of a tapped word, or null if neither the reply's glossary nor the word list knows it. */
@@ -36,6 +50,6 @@ export function lookupWord(
   const key = wordKey(word);
   const fromReply = glossary.find((entry) => wordKey(entry.word) === key);
   if (fromReply) return fromReply;
-  const known = words.find((w) => wordKey(w.lemma) === key);
-  return known ? { word, lemma: known.lemma, meaning: known.meanings.join(', ') } : null;
+  const known = words.find((w) => wordForms(w).some((form) => wordKey(form) === key));
+  return known ? { word, lemma: headword(known), meaning: known.meanings.join(', ') } : null;
 }

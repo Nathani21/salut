@@ -14,17 +14,20 @@ export function upstashLimits(url: string, token: string): LimitCheck[] {
 
   const visitor = new Ratelimit({
     ...common,
-    prefix: 'salve:visitor',
+    // No local cache of denials here: for a sliding window it would keep saying no until
+    // the 10-minute block ends, even after older messages have slid out and Redis allows.
+    ephemeralCache: false,
+    prefix: 'salut:visitor',
     limiter: Ratelimit.slidingWindow(RATE_LIMITS.visitor.count, RATE_LIMITS.visitor.window),
   });
   const minute = new Ratelimit({
     ...common,
-    prefix: 'salve:minute',
+    prefix: 'salut:minute',
     limiter: Ratelimit.fixedWindow(RATE_LIMITS.minute.count, RATE_LIMITS.minute.window),
   });
   const day = new Ratelimit({
     ...common,
-    prefix: 'salve:day',
+    prefix: 'salut:day',
     limiter: Ratelimit.fixedWindow(RATE_LIMITS.day.count, RATE_LIMITS.day.window),
   });
 
