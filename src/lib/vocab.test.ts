@@ -47,6 +47,10 @@ describe('wordForms', () => {
     expect(wordForms(noun)).toEqual(['clé', 'clés']);
   });
 
+  it('uses an irregular plural instead of adding -s', () => {
+    expect(wordForms({ ...noun, id: 'eau', lemma: 'eau', plural: 'eaux' })).toEqual(['eau', 'eaux']);
+  });
+
   it('adds no -s after s, x or z', () => {
     expect(wordForms({ ...noun, id: 'prix', lemma: 'prix' })).toEqual(['prix']);
   });
@@ -125,6 +129,10 @@ describe('checkWords', () => {
     expect(problemsFor({ ...verb, present: [...verb.present.slice(0, 5), 'parlent.'] })).toEqual([
       'present-tense forms must be French words',
     ]);
+  });
+
+  it('rejects a noun with a bad plural', () => {
+    expect(problemsFor({ ...noun, plural: '' })).toEqual(['the plural must be a French word']);
   });
 
   it('rejects an adjective with a bad feminine', () => {

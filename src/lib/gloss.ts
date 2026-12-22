@@ -20,7 +20,7 @@ export interface Token {
  *  - any run of letters, so "voulez-vous" is "voulez" + "vous".
  */
 const WORD =
-  /(?:aujourd['’]hui|quelqu['’]un|est-ce|peut-être|là-bas|rendez-vous|petit-déjeuner|petits-déjeuners|après-midi|week-end|week-ends|grand-mère|grand-père)(?!\p{L})|(?:jusqu|lorsqu|puisqu|qu|[cdjlmnst])['’](?=\p{L})|\p{L}+/giu;
+  /(?:aujourd['’ʼ]hui|quelqu['’ʼ]un|est-ce|peut-être|là-bas|rendez-vous|petit-déjeuner|petits-déjeuners|après-midi|week-end|week-ends|grand-mère|grand-père)(?!\p{L})|(?:jusqu|lorsqu|puisqu|qu|[cdjlmnst])['’ʼ](?=\p{L})|\p{L}+/giu;
 
 /** The line split into words and the text between them. Joining the tokens gives the line back. */
 export function tokenize(line: string): Token[] {
@@ -41,15 +41,24 @@ export function wordKey(word: string): string {
   return straightApostrophes(word.normalize('NFC')).toLowerCase();
 }
 
-/** The meaning of a tapped word, or null if neither the reply's glossary nor the word list knows it. */
+/**
+ * The meaning of a tapped word, or null if neither the reply's glossary nor the word list knows it.
+ * `next` is the word after it, needed for "s'": before il or ils it is "si" (if), otherwise "se".
+ * A noun from the word list always shows its gender, even when the glossary left it out.
+ */
 export function lookupWord(
   word: string,
   glossary: readonly GlossaryEntry[],
   words: readonly Word[],
+  next = '',
 ): GlossaryEntry | null {
   const key = wordKey(word);
   const fromReply = glossary.find((entry) => wordKey(entry.word) === key);
-  if (fromReply) return fromReply;
-  const known = words.find((w) => wordForms(w).some((form) => wordKey(form) === key));
+  if (fromReply) {
+    const noun = words.find((w) => w.pos === 'noun' && wordKey(w.lemma) === wordKey(fromReply.lemma));
+    return noun ? { ...fromReply, lemma: headword(noun) } : fromReply;
+  }
+  const listKey = key === "s'" && !/^ils?$/i.test(next) ? 'se' : key;
+  const known = words.find((w) => wordForms(w).some((form) => wordKey(form) === listKey));
   return known ? { word, lemma: headword(known), meaning: known.meanings.join(', ') } : null;
 }

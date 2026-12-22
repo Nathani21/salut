@@ -22,8 +22,8 @@ Get your French back by chatting in short role-play scenes in Paris, with correc
 ## Features
 
 - **Six scenes**, each with one goal: meet Inès in a park, order at a café, buy bread, find your way in the metro, get through passport control, check in at a hotel
-- **Every reply in simple French** (level A1 to A2), built mostly from a 115-word everyday list. Friends say *tu*; everyone else says *vous*
-- **Tap a word** for its meaning, taken from that reply's own glossary or the word list. Forms lead to their word (*voudrais* to *vouloir*), *l'addition* is two words, and nouns show their gender (*une baguette*). A word in neither place says that no meaning is saved; **Show English** translates the whole line
+- **Every reply in simple French** (level A1 to A2), built mostly from a 116-word everyday list. Friends say *tu*; everyone else says *vous*
+- **Tap a word** for its meaning, taken from that reply's own glossary or the word list. Forms lead to their word (*voudrais* to *vouloir*), *l'addition* is two words, and nouns on the list show their gender (*une baguette*). A word in neither place says that no meaning is saved; **Show English** translates the whole line
 - **Gentle corrections** under your line: what you wrote, a better version, and why
 - **Suggested replies** to tap when you're stuck, and starter phrases for the first message
 - **Scene notes**: the goal and whether you've reached it, the words you've met in the scene (those with a known meaning), and all your corrections. Beside the chat on wide screens, a sheet on phones
@@ -73,7 +73,7 @@ vercel dev                # http://localhost:3000
 ## Run the tests
 
 ```bash
-npm test          # 306 tests (Vitest)
+npm test          # 315 tests (Vitest)
 npm run build     # type-check, then build the site into dist/
 ```
 

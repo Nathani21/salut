@@ -224,7 +224,8 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
     let shownWord: string | null = null;
 
     const line = el('p', { class: 'line', attrs: { lang: 'fr' } });
-    for (const token of tokenize(keepPunctuation(turn.text))) {
+    const tokens = tokenize(keepPunctuation(turn.text));
+    for (const [index, token] of tokens.entries()) {
       if (!token.isWord) {
         line.append(token.text);
         continue;
@@ -237,7 +238,7 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
           return;
         }
         shownWord = token.text;
-        const entry = lookupWord(token.text, glossary, WORDS);
+        const entry = lookupWord(token.text, glossary, WORDS, tokens[index + 1]?.text);
         const parts: (Node | string)[] = [el('strong', { text: entry?.word ?? token.text, attrs: { lang: 'fr' } })];
         if (entry && entry.lemma.toLowerCase() !== entry.word.toLowerCase()) {
           parts.push(el('span', { class: 'lemma', text: ` (${entry.lemma})`, attrs: { lang: 'fr' } }));

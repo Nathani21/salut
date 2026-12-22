@@ -23,6 +23,8 @@ interface BaseWord {
 export interface Noun extends BaseWord {
   pos: 'noun';
   gender: Gender;
+  /** The plural, when it isn't the singular + s: `eaux`, `petits-déjeuners`. */
+  plural?: string;
   /** Only used in the plural: `vacances`. */
   pluralOnly?: boolean;
 }
@@ -62,15 +64,18 @@ export function headword(word: Word): string {
   return `${article} ${word.lemma}`;
 }
 
-/** Every spelling that belongs to a word: the lemma, its listed forms, and regular -s plurals of nouns and adjectives. */
+/** Singular + s; words that end in s, x or z don't change. */
+function regularPlural(singular: string): string {
+  return /[sxz]$/.test(singular) ? singular : `${singular}s`;
+}
+
+/** Every spelling that belongs to a word: the lemma, its listed forms, and the plurals of nouns and adjectives. */
 export function wordForms(word: Word): string[] {
   const forms = [word.lemma, ...(word.forms ?? [])];
   if (word.pos === 'verb') forms.push(...word.present);
   if (word.pos === 'adjective') forms.push(word.feminine);
-  if (word.pos === 'noun' || word.pos === 'adjective') {
-    const singular = word.pos === 'adjective' ? [word.lemma, word.feminine] : [word.lemma];
-    forms.push(...singular.filter((form) => !/[sxz]$/.test(form)).map((form) => `${form}s`));
-  }
+  if (word.pos === 'noun') forms.push(word.plural ?? regularPlural(word.lemma));
+  if (word.pos === 'adjective') forms.push(regularPlural(word.lemma), regularPlural(word.feminine));
   return [...new Set(forms)];
 }
 
@@ -105,6 +110,7 @@ export function checkWords(words: readonly Word[]): string[] {
       if (word.present.length !== 6) add('verbs need 6 present-tense forms');
       if (word.present.some((f) => !FRENCH_WORD.test(f))) add('present-tense forms must be French words');
     }
+    if (word.pos === 'noun' && word.plural !== undefined && !FRENCH_WORD.test(word.plural)) add('the plural must be a French word');
     if (word.pos === 'adjective' && !FRENCH_WORD.test(word.feminine)) add('the feminine must be a French word');
 
     if (!isNew) return;

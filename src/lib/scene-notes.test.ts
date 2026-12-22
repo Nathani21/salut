@@ -73,6 +73,15 @@ describe('wordsMet', () => {
   });
 });
 
+describe("wordsMet with s'", () => {
+  it('tells "si" from "se" by the next word', () => {
+    const t = chat(['Oui.', { reply: "S'il vient, elle s'appelle Inès." }]);
+    const lemmas = wordsMet(t, WORDS).map((w) => w.lemma);
+    expect(lemmas).toContain('si');
+    expect(lemmas).toContain('se');
+  });
+});
+
 describe('correctionsSoFar', () => {
   it('lists every correction, newest first', () => {
     const first = { youWrote: 'Je suis appelle', better: "Je m'appelle", why: '"My name is" is je m\'appelle.' };

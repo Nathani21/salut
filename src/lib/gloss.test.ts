@@ -28,6 +28,10 @@ describe('tokenize', () => {
     expect(wordsOf(line)).toEqual(words);
   });
 
+  it.each(["'", '\u2019', '\u02bc'])('splits elisions and keeps aujourd\'hui whole with the apostrophe %s', (mark) => {
+    expect(wordsOf(`l${mark}addition aujourd${mark}hui`)).toEqual([`l${mark}`, 'addition', `aujourd${mark}hui`]);
+  });
+
   it('gives the line back when the tokens are joined', () => {
     for (const line of ["« Qu'est-ce que tu prends ? » dit l'homme.", "' - l' -ce", 'Ça va\u00a0?']) {
       expect(tokenize(line).map((t) => t.text).join('')).toBe(line);
@@ -75,6 +79,22 @@ describe('lookupWord', () => {
     ['ou', 'ou'],
   ])('finds the form "%s" under "%s"', (form, lemma) => {
     expect(lookupWord(form, [], WORDS)?.lemma).toBe(lemma);
+  });
+
+  it('adds the gender when the glossary gives a bare noun, keeping its meaning', () => {
+    const bare = [{ word: 'cartes', lemma: 'carte', meaning: 'menus' }];
+    expect(lookupWord('cartes', bare, WORDS)).toEqual({ word: 'cartes', lemma: 'une carte', meaning: 'menus' });
+  });
+
+  it('reads "s\'" as "si" before il or ils, and as "se" before anything else', () => {
+    expect(lookupWord("s'", [], WORDS, 'il')).toEqual({ word: "s'", lemma: 'si', meaning: 'if' });
+    expect(lookupWord("S'", [], WORDS, 'ils')?.lemma).toBe('si');
+    expect(lookupWord("s'", [], WORDS, 'appelle')?.lemma).toBe('se');
+  });
+
+  it('does not know an invented plural', () => {
+    expect(lookupWord('eaux', [], WORDS)?.lemma).toBe('une eau');
+    expect(lookupWord('eaus', [], WORDS)).toBe(null);
   });
 
   it('joins all meanings from the word list', () => {
