@@ -1,22 +1,22 @@
 import { el } from './dom.js';
 import { REPO_URL } from './shell.js';
 
-/** What salve is, how replies are made, and what happens to what you write. */
+/** What salut is, how replies are made, and what happens to what you write. */
 export function renderAbout(page: HTMLElement): void {
   page.replaceChildren(
     el(
       'main',
       { class: 'about' },
-      el('h1', { class: 'page-title', text: 'About salvē' }),
+      el('h1', { class: 'page-title', text: 'About salut' }),
       el(
         'p',
         {
-          text: 'salvē is a place to practise Latin by chatting. Pick a scene and a Roman answers you in simple Latin, with corrections, word meanings and replies you could send next. It is made for complete beginners: you can write in English or broken Latin and still take part.',
+          text: 'salut is a place to practise French by chatting. Pick a scene, in Paris or on the way there, and its character answers you in simple French, with corrections, word meanings and replies you could send next. It is made for people who learned some French once and forgot most of it: you can write in English or broken French and still take part.',
         },
       ),
       el('h2', { text: 'How replies are made' }),
       el('p', {
-        text: 'Replies are written by an AI (Google Gemini), so they can contain mistakes, in the Latin too.',
+        text: 'Replies are written by an AI (Google Gemini), so they can contain mistakes, in the French too.',
       }),
       el('h2', { text: 'Privacy' }),
       el(
@@ -39,8 +39,8 @@ export function renderAbout(page: HTMLElement): void {
       el(
         'p',
         {},
-        'salvē is open source under the MIT license: ',
-        el('a', { text: 'github.com/Nathani21/salve', attrs: { href: REPO_URL, rel: 'noopener' } }),
+        'salut is open source under the MIT license: ',
+        el('a', { text: 'github.com/Nathani21/salut', attrs: { href: REPO_URL, rel: 'noopener' } }),
         '.',
       ),
     ),

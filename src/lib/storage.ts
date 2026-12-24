@@ -46,5 +46,5 @@ export function removeKey(store: KeyValueStore | null, key: string): void {
 
 /** The storage key for a scene's conversation. */
 export function chatKey(sceneId: string): string {
-  return `salve:chat:${sceneId}`;
+  return `salut:chat:${sceneId}`;
 }

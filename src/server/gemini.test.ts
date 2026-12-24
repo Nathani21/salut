@@ -15,29 +15,29 @@ describe('geminiUrl', () => {
 });
 
 describe('geminiRequestBody', () => {
-  const body = geminiRequestBody('Be Marcus.', [
-    { role: 'character', text: 'Salvē!' },
-    { role: 'learner', text: 'Salvē, Mārce!' },
+  const body = geminiRequestBody('Be Inès.', [
+    { role: 'character', text: 'Salut !' },
+    { role: 'learner', text: 'Salut, Inès !' },
   ]);
 
   it('sends the instructions as the system instruction', () => {
-    expect(body.systemInstruction).toEqual({ parts: [{ text: 'Be Marcus.' }] });
+    expect(body.systemInstruction).toEqual({ parts: [{ text: 'Be Inès.' }] });
   });
 
   it('starts with the user and alternates, mapping learner to user and character to model', () => {
     expect(body.contents).toEqual([
       { role: 'user', parts: [{ text: '(The scene begins.)' }] },
-      { role: 'model', parts: [{ text: 'Salvē!' }] },
-      { role: 'user', parts: [{ text: 'Salvē, Mārce!' }] },
+      { role: 'model', parts: [{ text: 'Salut !' }] },
+      { role: 'user', parts: [{ text: 'Salut, Inès !' }] },
     ]);
   });
 
   it('joins two messages in a row from the same side', () => {
     const joined = geminiRequestBody('x', [
-      { role: 'learner', text: 'Salvē!' },
-      { role: 'learner', text: 'Quid agis?' },
+      { role: 'learner', text: 'Salut !' },
+      { role: 'learner', text: 'Ça va ?' },
     ]);
-    expect(joined.contents).toEqual([{ role: 'user', parts: [{ text: '(The scene begins.)\nSalvē!\nQuid agis?' }] }]);
+    expect(joined.contents).toEqual([{ role: 'user', parts: [{ text: '(The scene begins.)\nSalut !\nÇa va ?' }] }]);
   });
 
   it('asks for JSON in the reply schema', () => {
@@ -50,13 +50,13 @@ describe('geminiText', () => {
   const answer = (parts: unknown[], finishReason = 'STOP') => ({ candidates: [{ finishReason, content: { parts } }] });
 
   it('skips broken parts and keeps the text ones', () => {
-    expect(geminiText(answer([null, 7, { text: '{"reply":"Salvē"}' }]))).toEqual({ ok: true, value: '{"reply":"Salvē"}' });
+    expect(geminiText(answer([null, 7, { text: '{"reply":"Salut"}' }]))).toEqual({ ok: true, value: '{"reply":"Salut"}' });
   });
 
   it('joins the text parts', () => {
-    expect(geminiText(answer([{ text: '{"reply":' }, { text: '"Salvē"}' }]))).toEqual({
+    expect(geminiText(answer([{ text: '{"reply":' }, { text: '"Salut"}' }]))).toEqual({
       ok: true,
-      value: '{"reply":"Salvē"}',
+      value: '{"reply":"Salut"}',
     });
   });
 

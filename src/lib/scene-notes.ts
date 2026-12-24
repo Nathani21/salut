@@ -23,9 +23,10 @@ export function wordsMet(transcript: Transcript, words: readonly Word[]): MetWor
   for (const turn of transcript.turns) {
     if (turn.role !== 'character') continue;
     const glossary: readonly GlossaryEntry[] = turn.glossary ?? [];
-    for (const token of tokenize(turn.text)) {
+    const tokens = tokenize(turn.text);
+    for (const [index, token] of tokens.entries()) {
       if (!token.isWord) continue;
-      const entry = lookupWord(token.text, glossary, words);
+      const entry = lookupWord(token.text, glossary, words, tokens[index + 1]?.text);
       if (!entry) continue;
       const key = wordKey(entry.lemma);
       if (!seen.has(key)) seen.set(key, { lemma: entry.lemma, meaning: entry.meaning });

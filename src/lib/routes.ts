@@ -2,7 +2,7 @@
  * Hash routes, so each screen has a link and Back works with no router:
  *   #/               the scene list (also any hash that isn't a known route)
  *   #/scene/<id>     a scene's chat
- *   #/about          what salve is, and privacy
+ *   #/about          what salut is, and privacy
  */
 
 export type Route = { page: 'scenes' } | { page: 'scene'; sceneId: string } | { page: 'about' };

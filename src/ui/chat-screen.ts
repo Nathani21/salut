@@ -1,6 +1,7 @@
 import type { Scene } from '../data/scenes.js';
 import { WORDS } from '../data/words.js';
 import { LIMITS, type Correction, type GlossaryEntry } from '../lib/chat.js';
+import { keepPunctuation } from '../lib/french.js';
 import { lookupWord, tokenize } from '../lib/gloss.js';
 import { correctionsSoFar, wordsMet } from '../lib/scene-notes.js';
 import { chatKey, loadJson, removeKey, saveJson } from '../lib/storage.js';
@@ -55,11 +56,11 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
     class: 'composer-input',
     attrs: {
       type: 'text',
-      lang: 'la',
+      lang: 'fr',
       maxlength: String(LIMITS.maxMessageLength),
       autocomplete: 'off',
       spellcheck: 'false',
-      placeholder: 'Write in Latin…',
+      placeholder: 'Write in French…',
       'aria-label': 'Your message',
     },
   });
@@ -101,13 +102,13 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
           el(
             'div',
             { class: 'chat-title' },
-            el('h1', { text: scene.title, attrs: { lang: 'la' } }),
+            el('h1', { text: scene.title, attrs: { lang: 'fr' } }),
             el('p', { class: 'chat-goal', text: `Goal: ${scene.task}` }),
           ),
           notesToggle,
           restart,
         ),
-        el('p', { class: 'hint', text: 'Tap a Latin word to see what it means. Stuck? Tap a suggestion, or write in English.' }),
+        el('p', { class: 'hint', text: 'Tap a French word to see what it means. Stuck? Tap a suggestion, or write in English.' }),
         log,
         el('footer', { class: 'chat-foot' }, storageWarning, status, done, suggestions, form),
       ),
@@ -148,7 +149,7 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
             el(
               'li',
               {},
-              el('span', { class: 'met-lemma', text: w.lemma, attrs: { lang: 'la' } }),
+              el('span', { class: 'met-lemma', text: w.lemma, attrs: { lang: 'fr' } }),
               el('span', { class: 'met-meaning', text: w.meaning }),
             ),
           )
@@ -172,10 +173,10 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
         const chip = el(
           'button',
           { class: 'chip', attrs: { type: 'button' } },
-          el('span', { class: 'chip-latin', text: s.latin, attrs: { lang: 'la' } }),
+          el('span', { class: 'chip-french', text: keepPunctuation(s.french), attrs: { lang: 'fr' } }),
           el('span', { class: 'chip-english', text: s.english }),
         );
-        chip.addEventListener('click', () => useSuggestion(s.latin));
+        chip.addEventListener('click', () => useSuggestion(s.french));
         return chip;
       }),
     );
@@ -190,7 +191,7 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
         'li',
         { class: 'turn learner' },
         el('p', { class: 'speaker', text: 'You' }),
-        el('p', { class: 'line', text: turn.text, attrs: { lang: 'la' } }),
+        el('p', { class: 'line', text: turn.text, attrs: { lang: 'fr' } }),
         turn.corrections && turn.corrections.length > 0 && renderCorrections(turn),
       );
     }
@@ -209,9 +210,9 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
     return el(
       'li',
       {},
-      el('del', { text: c.youWrote, attrs: { lang: 'la' } }),
+      el('del', { text: c.youWrote, attrs: { lang: 'fr' } }),
       ' → ',
-      el('ins', { text: c.better, attrs: { lang: 'la' } }),
+      el('ins', { text: c.better, attrs: { lang: 'fr' } }),
       el('span', { class: 'why', text: c.why }),
     );
   }
@@ -222,8 +223,9 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
     gloss.hidden = true;
     let shownWord: string | null = null;
 
-    const line = el('p', { class: 'line', attrs: { lang: 'la' } });
-    for (const token of tokenize(turn.text)) {
+    const line = el('p', { class: 'line', attrs: { lang: 'fr' } });
+    const tokens = tokenize(keepPunctuation(turn.text));
+    for (const [index, token] of tokens.entries()) {
       if (!token.isWord) {
         line.append(token.text);
         continue;
@@ -236,10 +238,10 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
           return;
         }
         shownWord = token.text;
-        const entry = lookupWord(token.text, glossary, WORDS);
-        const parts: (Node | string)[] = [el('strong', { text: entry?.word ?? token.text, attrs: { lang: 'la' } })];
+        const entry = lookupWord(token.text, glossary, WORDS, tokens[index + 1]?.text);
+        const parts: (Node | string)[] = [el('strong', { text: entry?.word ?? token.text, attrs: { lang: 'fr' } })];
         if (entry && entry.lemma.toLowerCase() !== entry.word.toLowerCase()) {
-          parts.push(el('span', { class: 'lemma', text: ` (${entry.lemma})`, attrs: { lang: 'la' } }));
+          parts.push(el('span', { class: 'lemma', text: ` (${entry.lemma})`, attrs: { lang: 'fr' } }));
         }
         parts.push(entry ? ` \u2014 ${entry.meaning}` : ' \u2014 no meaning saved for this word');
         gloss.replaceChildren(...parts);
@@ -267,13 +269,13 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
     );
   }
 
-  function useSuggestion(latin: string): void {
-    input.value = latin;
+  function useSuggestion(french: string): void {
+    input.value = french;
     input.focus();
-    // "Nōmen mihi est …": select the gap so typing replaces it.
-    const gap = latin.indexOf('…');
+    // "Je m'appelle …": select the gap so typing replaces it.
+    const gap = french.indexOf('…');
     if (gap >= 0) input.setSelectionRange(gap, gap + 1);
-    else input.setSelectionRange(latin.length, latin.length);
+    else input.setSelectionRange(french.length, french.length);
   }
 
   async function submit(text: string): Promise<void> {

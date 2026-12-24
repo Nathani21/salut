@@ -70,7 +70,7 @@ export function limitMessage(outcome: { name: LimitName; retryAfterSeconds: numb
     case 'minute':
       return 'Lots of people are chatting right now. Please try again in a minute.';
     case 'day':
-      return "salvē has used all of today's free messages. Please come back tomorrow.";
+      return "salut has used all of today's free messages. Please come back tomorrow.";
   }
 }
 
@@ -81,7 +81,7 @@ export function limitMessage(outcome: { name: LimitName; retryAfterSeconds: numb
  */
 export async function visitorId(headers: Headers): Promise<string> {
   const ip = headers.get('x-real-ip')?.trim() || headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`salve:${ip}`));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`salut:${ip}`));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
 }
 

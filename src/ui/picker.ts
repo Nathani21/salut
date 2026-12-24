@@ -17,7 +17,7 @@ export function renderPicker(page: HTMLElement): void {
       el(
         'a',
         { class: 'scene-card', attrs: { href: `#/scene/${scene.id}` } },
-        el('span', { class: 'scene-title', text: scene.title, attrs: { lang: 'la' } }),
+        el('span', { class: 'scene-title', text: scene.title, attrs: { lang: 'fr' } }),
         badge && el('span', { class: 'badge', text: badge }),
         el('span', { class: 'scene-subtitle', text: scene.subtitle }),
         el('span', { class: 'scene-goal', text: `Goal: ${scene.task}` }),
@@ -33,7 +33,7 @@ export function renderPicker(page: HTMLElement): void {
         'header',
         { class: 'masthead' },
         el('h1', { class: 'page-title', text: 'Pick a scene' }),
-        el('p', { class: 'tagline', text: 'Learn Latin by talking to Romans. Each scene is a short conversation with one goal.' }),
+        el('p', { class: 'tagline', text: 'Get your French back by using it. Each scene is a short conversation with one goal.' }),
       ),
       el('ol', { class: 'scene-list' }, ...cards),
       el(

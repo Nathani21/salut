@@ -1,18 +1,18 @@
 /**
  * Role-play scenes. `character`, `setting` and `goal` are written for the AI's instructions;
- * `title`, `subtitle` and `opening` are shown to the learner. Macrons mark long vowels.
+ * `title`, `subtitle`, `task`, `opening` and `starters` are shown to the learner.
  * `src/data/scenes.test.ts` checks every scene.
  */
 
 export interface Phrase {
-  latin: string;
+  french: string;
   english: string;
 }
 
 export interface Scene {
   /** Lowercase with hyphens; used in the URL and in requests. */
   id: string;
-  /** Latin title shown on the scene card. */
+  /** French title shown on the scene card. */
   title: string;
   /** One line in English under the title. */
   subtitle: string;
@@ -22,13 +22,15 @@ export interface Scene {
   character: string;
   /** Where and when the scene happens. */
   setting: string;
+  /** How the character addresses the learner: "tu" (friends) or "vous" (polite). */
+  address: 'tu' | 'vous';
   /** What the learner has to do, written for the AI; it sets goalReached when it is done. */
   goal: string;
   /** The same goal written to the learner, shown on screen. */
   task: string;
   /** The character's first line, shown before the learner types anything. */
   opening: Phrase;
-  /** Words and phrases this scene practises, shown as hints and given to the AI. */
+  /** Words and phrases this scene practises, given to the AI. */
   focus: Phrase[];
   /** Two or three replies to the opening line, offered before the AI has suggested any. "…" marks a gap to fill in. */
   starters: Phrase[];
@@ -36,72 +38,147 @@ export interface Scene {
 
 export const SCENES: readonly Scene[] = [
   {
-    id: 'salve-forum',
-    title: 'Salvē!',
-    subtitle: 'Meet Marcus in the Forum',
-    speaker: 'Mārcus',
-    character: 'Mārcus, a friendly young Roman merchant who likes meeting new people',
-    setting: 'the Forum in Rome on a busy, sunny morning',
-    goal: 'The learner tells Mārcus their name, answers how they are, and says goodbye.',
-    task: 'Tell Mārcus your name, say how you are, and say goodbye.',
-    opening: { latin: 'Salvē! Ego sum Mārcus. Quid est nōmen tibi?', english: 'Hello! I am Marcus. What is your name?' },
+    id: 'une-rencontre',
+    title: 'Une rencontre',
+    subtitle: 'Meet Inès in a Paris park',
+    speaker: 'Inès',
+    character: 'Inès, a friendly student from Paris who likes meeting new people',
+    setting: 'a sunny afternoon in a small park in Paris',
+    address: 'tu',
+    goal: 'The learner tells Inès their name, says where they live or come from, and says goodbye.',
+    task: 'Tell Inès your name, say where you come from, and say goodbye.',
+    opening: { french: "Salut ! Moi, c'est Inès. Comment tu t'appelles ?", english: "Hi! I'm Inès. What's your name?" },
     focus: [
-      { latin: 'salvē', english: 'hello' },
-      { latin: 'nōmen mihi est …', english: 'my name is …' },
-      { latin: 'quōmodo valēs?', english: 'how are you?' },
-      { latin: 'bene', english: 'well' },
-      { latin: 'et tū?', english: 'and you?' },
-      { latin: 'valē', english: 'goodbye' },
+      { french: "je m'appelle …", english: 'my name is …' },
+      { french: 'ça va ?', english: 'how are you?' },
+      { french: 'et toi ?', english: 'and you?' },
+      { french: 'je viens de …', english: 'I come from …' },
+      { french: "j'habite à …", english: 'I live in …' },
+      { french: 'à bientôt', english: 'see you soon' },
     ],
     starters: [
-      { latin: 'Salvē, Mārce!', english: 'Hello, Marcus!' },
-      { latin: 'Nōmen mihi est …', english: 'My name is …' },
+      { french: "Salut ! Je m'appelle …", english: 'Hi! My name is …' },
+      { french: 'Salut, Inès ! Ça va ?', english: 'Hi, Inès! How are you?' },
     ],
   },
   {
-    id: 'in-foro',
-    title: 'In forō',
-    subtitle: 'Buy bread from Iūlia at the market',
-    speaker: 'Iūlia',
-    character: 'Iūlia, a cheerful baker who sells bread at a stall in the market',
-    setting: 'a market stall in the Forum, with warm loaves of bread on the table',
-    goal: 'The learner asks for two loaves of bread, asks the price, and pays.',
-    task: 'Ask Iūlia for two loaves of bread, ask the price, and pay.',
-    opening: { latin: 'Salvē! Pānem bonum habeō. Quid vīs?', english: 'Hello! I have good bread. What do you want?' },
+    id: 'au-cafe',
+    title: 'Au café',
+    subtitle: 'Order from Camille, then ask for the bill',
+    speaker: 'Camille',
+    character: 'Camille, a busy but kind waitress in a Paris café',
+    setting: 'the terrace of a small café in Paris, in the morning',
+    address: 'vous',
+    goal: 'The learner orders something to drink and something to eat, then asks for the bill.',
+    task: 'Order a drink and something to eat, then ask for the bill.',
+    opening: { french: 'Bonjour ! Vous désirez ?', english: 'Hello! What would you like?' },
     focus: [
-      { latin: 'pānis', english: 'bread' },
-      { latin: 'volō', english: 'I want' },
-      { latin: 'ūnus, duo, trēs', english: 'one, two, three' },
-      { latin: 'quantī?', english: 'how much?' },
-      { latin: 'assēs', english: 'coins (asses)' },
-      { latin: 'grātiās tibi', english: 'thank you' },
+      { french: 'je voudrais …', english: 'I would like …' },
+      { french: 'un café, un thé', english: 'a coffee, a tea' },
+      { french: 'un croissant', english: 'a croissant' },
+      { french: "s'il vous plaît", english: 'please' },
+      { french: "l'addition", english: 'the bill' },
+      { french: "c'est combien ?", english: 'how much is it?' },
     ],
     starters: [
-      { latin: 'Salvē! Pānem volō.', english: 'Hello! I want bread.' },
-      { latin: 'Duōs pānēs volō.', english: 'I want two loaves.' },
+      { french: "Bonjour ! Je voudrais un café, s'il vous plaît.", english: 'Hello! I would like a coffee, please.' },
+      { french: "Je voudrais …, s'il vous plaît.", english: 'I would like …, please.' },
     ],
   },
   {
-    id: 'in-ludo',
-    title: 'In lūdō',
-    subtitle: 'Answer the strict teacher at school',
-    speaker: 'Magister',
-    character: 'the magister, a strict but fair schoolteacher who asks short questions',
-    setting: 'a small school (lūdus) in Rome, early in the morning',
-    goal: 'The learner answers three of the teacher\'s questions in Latin.',
-    task: 'Answer three of the teacher\'s questions in Latin.',
-    opening: { latin: 'Salvē! Ego sum magister. Prīma quaestiō: estne aqua bona?', english: 'Hello! I am the teacher. First question: is water good?' },
+    id: 'a-la-boulangerie',
+    title: 'À la boulangerie',
+    subtitle: 'Buy bread from Monsieur Morel',
+    speaker: 'M. Morel',
+    character: 'Monsieur Morel, a cheerful baker who is proud of his bread',
+    setting: 'a neighbourhood bakery in Paris, with warm bread on the counter',
+    address: 'vous',
+    goal: 'The learner asks for two baguettes, asks the price, and pays.',
+    task: 'Ask for two baguettes, ask the price, and pay.',
+    opening: { french: 'Bonjour ! Le pain est chaud. Vous voulez une baguette ?', english: 'Hello! The bread is warm. Do you want a baguette?' },
     focus: [
-      { latin: 'ita', english: 'yes' },
-      { latin: 'minimē', english: 'no' },
-      { latin: 'est', english: 'is' },
-      { latin: 'nōn est', english: 'is not' },
-      { latin: 'nesciō', english: 'I don\'t know' },
-      { latin: 'magister', english: 'teacher' },
+      { french: 'deux baguettes', english: 'two baguettes' },
+      { french: 'ça fait combien ?', english: 'how much does that come to?' },
+      { french: 'ça fait … euros', english: 'that comes to … euros' },
+      { french: 'par carte', english: 'by card' },
+      { french: 'voici', english: 'here you are' },
+      { french: 'bonne journée', english: 'have a good day' },
     ],
     starters: [
-      { latin: 'Ita, aqua est bona.', english: 'Yes, water is good.' },
-      { latin: 'Nesciō.', english: "I don't know." },
+      { french: "Bonjour ! Deux baguettes, s'il vous plaît.", english: 'Hello! Two baguettes, please.' },
+      { french: 'Oui, je voudrais …', english: 'Yes, I would like …' },
+    ],
+  },
+  {
+    id: 'dans-le-metro',
+    title: 'Dans le métro',
+    subtitle: 'Ask Karim the way to the Louvre',
+    speaker: 'Karim',
+    character: 'Karim, a helpful station agent of the Paris metro',
+    setting: 'the entrance of a metro station in Paris, next to a big map of the lines',
+    address: 'vous',
+    goal: 'The learner asks how to get to the Louvre, asks which line to take, and says thank you.',
+    task: 'Ask how to get to the Louvre, ask which line to take, and say thank you.',
+    opening: { french: 'Bonjour ! Vous cherchez une station ?', english: 'Hello! Are you looking for a station?' },
+    focus: [
+      { french: 'je cherche …', english: 'I am looking for …' },
+      { french: 'où est … ?', english: 'where is …?' },
+      { french: 'pour aller à … ?', english: 'how do I get to …?' },
+      { french: 'quelle ligne ?', english: 'which line?' },
+      { french: 'prenez la ligne …', english: 'take line …' },
+      { french: 'à droite, à gauche', english: 'to the right, to the left' },
+    ],
+    starters: [
+      { french: "Bonjour ! Pour aller au Louvre, s'il vous plaît ?", english: 'Hello! How do I get to the Louvre, please?' },
+      { french: 'Oui, je cherche le Louvre.', english: 'Yes, I am looking for the Louvre.' },
+    ],
+  },
+  {
+    id: 'a-l-aeroport',
+    title: "À l'aéroport",
+    subtitle: "Answer the officer's questions at passport control",
+    speaker: "L'agente",
+    character: 'a calm, polite passport officer who asks short questions',
+    setting: 'passport control at Charles de Gaulle airport in Paris',
+    address: 'vous',
+    goal: 'The learner says where they come from, why they are visiting, and how long they are staying.',
+    task: 'Say where you come from, why you are visiting, and how long you are staying.',
+    opening: { french: "Bonjour. Votre passeport, s'il vous plaît. Vous venez d'où ?", english: 'Hello. Your passport, please. Where do you come from?' },
+    focus: [
+      { french: 'voici mon passeport', english: 'here is my passport' },
+      { french: 'je viens de …', english: 'I come from …' },
+      { french: 'je suis en vacances', english: 'I am on holiday' },
+      { french: 'pour le travail', english: 'for work' },
+      { french: 'je reste une semaine', english: 'I am staying one week' },
+      { french: 'bon séjour', english: 'enjoy your stay' },
+    ],
+    starters: [
+      { french: 'Bonjour. Voici mon passeport. Je viens de …', english: 'Hello. Here is my passport. I come from …' },
+      { french: 'Je suis en vacances.', english: 'I am on holiday.' },
+    ],
+  },
+  {
+    id: 'a-l-hotel',
+    title: "À l'hôtel",
+    subtitle: 'Check in with Léa at the front desk',
+    speaker: 'Léa',
+    character: 'Léa, a warm receptionist at a small hotel',
+    setting: 'the front desk of a small hotel in Paris, in the evening',
+    address: 'vous',
+    goal: 'The learner says they have a booking, gives their name, and asks what time breakfast is.',
+    task: 'Say you have a booking, give your name, and ask what time breakfast is.',
+    opening: { french: 'Bonsoir et bienvenue ! Vous avez une réservation ?', english: 'Good evening and welcome! Do you have a booking?' },
+    focus: [
+      { french: "j'ai une réservation", english: 'I have a booking' },
+      { french: 'au nom de …', english: 'under the name …' },
+      { french: 'une chambre', english: 'a room' },
+      { french: 'voici la clé', english: 'here is the key' },
+      { french: 'à quelle heure ?', english: 'at what time?' },
+      { french: 'le petit-déjeuner', english: 'breakfast' },
+    ],
+    starters: [
+      { french: "Bonsoir ! Oui, j'ai une réservation.", english: 'Good evening! Yes, I have a booking.' },
+      { french: "J'ai une réservation au nom de …", english: 'I have a booking under the name …' },
     ],
   },
 ];

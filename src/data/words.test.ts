@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { checkWords } from '../lib/vocab';
-import { WORDS } from './words';
+import { checkWords } from '../lib/vocab.js';
+import { WORDS } from './words.js';
 
 describe('the word list', () => {
   it('has no problems', () => {
     expect(checkWords(WORDS)).toEqual([]);
   });
 
-  it('starts with "salvē"', () => {
-    expect(WORDS[0]?.lemma).toBe('salvē');
+  it('starts with "salut"', () => {
+    expect(WORDS[0]?.lemma).toBe('salut');
   });
 
   it('has a reasonable size for a starter list', () => {
-    expect(WORDS.length).toBeGreaterThanOrEqual(50);
+    expect(WORDS.length).toBeGreaterThanOrEqual(100);
   });
 });

@@ -4,19 +4,19 @@ import { MAX_BODY_BYTES, handleChat, isJsonContentType, readLimitedText, type Ch
 import type { LimitCheck } from './limits.js';
 
 const reply: ChatReply = {
-  reply: 'Salvē, Nathaniel!',
+  reply: 'Salut, Nathaniel !',
   translation: 'Hello, Nathaniel!',
   corrections: [],
-  glossary: [{ word: 'salvē', lemma: 'salvē', meaning: 'hello' }],
-  suggestions: [{ latin: 'Quōmodo valēs?', english: 'How are you?' }],
+  glossary: [{ word: 'Salut', lemma: 'salut', meaning: 'hi' }],
+  suggestions: [{ french: 'Ça va ?', english: 'How are you?' }],
   goalReached: false,
 };
 
 const goodBody = {
-  sceneId: 'salve-forum',
+  sceneId: 'une-rencontre',
   messages: [
-    { role: 'character', text: 'Salvē! Quid est nōmen tibi?' },
-    { role: 'learner', text: 'Nōmen mihi est Nathaniel.' },
+    { role: 'character', text: 'Salut ! Comment tu t\'appelles ?' },
+    { role: 'learner', text: 'Je m\'appelle Nathaniel.' },
   ],
 };
 
@@ -56,7 +56,7 @@ function hangingBody(signal: AbortSignal | null | undefined): ReadableStream<Uin
 }
 
 function post(body: unknown, contentType = 'application/json'): Request {
-  return new Request('https://salve.test/api/chat', {
+  return new Request('https://salut.test/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': contentType },
     body: typeof body === 'string' ? body : JSON.stringify(body),
@@ -85,7 +85,7 @@ describe('handleChat', () => {
     expect((call.init.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
     const sent = JSON.parse(String(call.init.body));
     expect(sent.generationConfig.responseMimeType).toBe('application/json');
-    expect(sent.systemInstruction.parts[0].text).toContain('Mārcus');
+    expect(sent.systemInstruction.parts[0].text).toContain('Inès');
   });
 
   it.each(['application/json', 'Application/JSON', 'application/json; charset=utf-8'])(
@@ -97,7 +97,7 @@ describe('handleChat', () => {
   );
 
   it.each<[string, Request, number, string]>([
-    ['a GET', new Request('https://salve.test/api/chat'), 405, 'Use POST.'],
+    ['a GET', new Request('https://salut.test/api/chat'), 405, 'Use POST.'],
     ['a form instead of JSON', post('a=1', 'application/x-www-form-urlencoded'), 415, 'Send JSON.'],
     ['text that mentions JSON in a parameter', post(goodBody, 'text/plain; note=application/json'), 415, 'Send JSON.'],
     ['broken JSON', post('{"sceneId":'), 400, 'The request was not valid JSON.'],
@@ -125,7 +125,7 @@ describe('handleChat', () => {
     ['Gemini answers but the body breaks', () => new Response(brokenBody(), { status: 200 }), 502],
     ['Gemini sends no text', () => new Response(JSON.stringify({ candidates: [{ finishReason: 'OTHER' }] })), 502],
     ['Gemini sends parts that are not a list', () => new Response('{"candidates":[{"content":{"parts":{}}}]}'), 502],
-    ['Gemini sends the wrong shape', () => geminiAnswer('{"text":"Salvē"}'), 502],
+    ['Gemini sends the wrong shape', () => geminiAnswer('{"text":"Salut"}'), 502],
     [
       'Gemini cannot be reached',
       () => {
@@ -247,15 +247,15 @@ describe('readLimitedText', () => {
   });
 
   it('decodes characters split across chunks', async () => {
-    const bytes = new TextEncoder().encode('salvē');
+    const bytes = new TextEncoder().encode('café');
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {
-        controller.enqueue(bytes.slice(0, 5)); // "salv" + the first byte of "ē"
-        controller.enqueue(bytes.slice(5));
+        controller.enqueue(bytes.slice(0, 4)); // "caf" + the first byte of "é"
+        controller.enqueue(bytes.slice(4));
         controller.close();
       },
     });
-    expect(await readLimitedText(stream, 100)).toBe('salvē');
+    expect(await readLimitedText(stream, 100)).toBe('café');
   });
 
   it('treats no body as empty text', async () => {
