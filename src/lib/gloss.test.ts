@@ -92,6 +92,20 @@ describe('lookupWord', () => {
     expect(lookupWord("s'", [], WORDS, 'appelle')?.lemma).toBe('se');
   });
 
+  it('picks the right "s\'" from a glossary that has both, in either order', () => {
+    const si = { word: "s'", lemma: 'si', meaning: 'if (glossary)' };
+    const se = { word: "s'", lemma: 'se', meaning: 'herself (glossary)' };
+    for (const both of [[si, se], [se, si]]) {
+      expect(lookupWord("s'", both, WORDS, 'il')).toEqual(si);
+      expect(lookupWord("s'", both, WORDS, 'appelle')).toEqual(se);
+    }
+  });
+
+  it('uses the word list when the glossary only has the other "s\'"', () => {
+    const si = { word: "s'", lemma: 'si', meaning: 'if' };
+    expect(lookupWord("s'", [si], WORDS, 'appelle')?.lemma).toBe('se');
+  });
+
   it('does not know an invented plural', () => {
     expect(lookupWord('eaux', [], WORDS)?.lemma).toBe('une eau');
     expect(lookupWord('eaus', [], WORDS)).toBe(null);

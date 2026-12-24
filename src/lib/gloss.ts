@@ -44,6 +44,7 @@ export function wordKey(word: string): string {
 /**
  * The meaning of a tapped word, or null if neither the reply's glossary nor the word list knows it.
  * `next` is the word after it, needed for "s'": before il or ils it is "si" (if), otherwise "se".
+ * One reply can hold both, so a glossary entry for "s'" only counts if its lemma is the right one.
  * A noun from the word list always shows its gender, even when the glossary left it out.
  */
 export function lookupWord(
@@ -53,12 +54,15 @@ export function lookupWord(
   next = '',
 ): GlossaryEntry | null {
   const key = wordKey(word);
-  const fromReply = glossary.find((entry) => wordKey(entry.word) === key);
+  const reading = key !== "s'" ? null : /^ils?$/i.test(next) ? 'si' : 'se';
+  const fromReply = glossary.find(
+    (entry) => wordKey(entry.word) === key && (reading === null || wordKey(entry.lemma) === reading),
+  );
   if (fromReply) {
     const noun = words.find((w) => w.pos === 'noun' && wordKey(w.lemma) === wordKey(fromReply.lemma));
     return noun ? { ...fromReply, lemma: headword(noun) } : fromReply;
   }
-  const listKey = key === "s'" && !/^ils?$/i.test(next) ? 'se' : key;
+  const listKey = reading ?? key;
   const known = words.find((w) => wordForms(w).some((form) => wordKey(form) === listKey));
   return known ? { word, lemma: headword(known), meaning: known.meanings.join(', ') } : null;
 }
