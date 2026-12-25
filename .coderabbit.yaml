@@ -27,6 +27,10 @@ reviews:
       instructions: >-
         French text helpers. Must handle accents both as precomposed letters (é) and as a
         combining mark (e + U+0301), and the œ and æ ligatures.
+    - path: "src/lib/speech.ts"
+      instructions: >-
+        Reads lines with the browser's voices. Must never read French with a non-French voice,
+        must prefer on-device voices, and must call onEnd exactly once per line.
     - path: "src/lib/gloss.ts"
       instructions: >-
         Splits French lines into tappable words. Joining the tokens must always give the line
