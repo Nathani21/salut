@@ -24,7 +24,18 @@ export interface Synth<V extends Voice, U extends Utterance<V>> {
   getVoices(): V[];
   speak(utterance: U): void;
   cancel(): void;
+  /** Missing on some older browsers, where the timeout alone ends the wait for voices. */
+  addEventListener?(type: 'voiceschanged', listener: () => void): void;
+  removeEventListener?(type: 'voiceschanged', listener: () => void): void;
 }
+
+/** Run something later; returns a function that calls it off. */
+export type Delay = (run: () => void, ms: number) => () => void;
+
+const browserDelay: Delay = (run, ms) => {
+  const timer = setTimeout(run, ms);
+  return () => clearTimeout(timer);
+};
 
 /** How a reading ended: finished or stopped, failed, or never started because no French voice is installed. */
 export type SpeechEnd = 'done' | 'failed' | 'no-voice';
@@ -38,6 +49,8 @@ export interface Speaker {
 
 export const NORMAL_RATE = 0.95;
 export const SLOW_RATE = 0.6;
+/** How long a tap waits for a French voice while the browser is still loading its list. */
+export const VOICE_WAIT_MS = 2000;
 
 /**
  * The best French voice, or null. Voices on the device come first, because an online voice
@@ -54,43 +67,78 @@ export function pickFrenchVoice<V extends Voice>(voices: readonly V[]): V | null
 export function createSpeaker<V extends Voice, U extends Utterance<V>>(
   synth: Synth<V, U>,
   makeUtterance: (text: string) => U,
+  delay: Delay = browserDelay,
 ): Speaker {
-  /** The line being read. Holding it also stops the browser from discarding it halfway. */
-  let current: { utterance: U; onEnd: (end: SpeechEnd) => void } | null = null;
+  /** One tap on Listen, from waiting for a voice to the end of the line. */
+  interface Reading {
+    onEnd: (end: SpeechEnd) => void;
+    /** Stops waiting for voices, while it is waiting. */
+    stopWaiting: () => void;
+    /** Kept so the browser doesn't discard the line halfway. */
+    utterance: U | null;
+  }
+  let current: Reading | null = null;
+  /** True once a full wait has passed with voices listed but none French, so later taps answer at once. */
+  let listIsComplete = false;
 
   synth.getVoices(); // some browsers only start loading voices when first asked
 
   /** Report the end of one reading, once. Late events from a line already replaced are ignored. */
-  function finish(utterance: U, end: SpeechEnd): void {
-    if (current?.utterance !== utterance) return;
-    const { onEnd } = current;
+  function finish(reading: Reading, end: SpeechEnd): void {
+    if (current !== reading) return;
     current = null;
-    onEnd(end);
+    reading.stopWaiting();
+    reading.onEnd(end);
   }
 
   function stop(): void {
     if (!current) return;
-    finish(current.utterance, 'done');
+    finish(current, 'done');
     synth.cancel();
+  }
+
+  function read(reading: Reading, voice: V, text: string, slow: boolean): void {
+    const utterance = makeUtterance(text);
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+    utterance.rate = slow ? SLOW_RATE : NORMAL_RATE;
+    utterance.onend = () => finish(reading, 'done');
+    utterance.onerror = () => finish(reading, 'failed');
+    reading.utterance = utterance;
+    synth.speak(utterance);
+  }
+
+  /** Browsers can load their voices late, so give a French one a moment to appear. */
+  function waitForVoice(reading: Reading, text: string, slow: boolean): void {
+    const check = () => {
+      const voice = pickFrenchVoice(synth.getVoices());
+      if (!voice || current !== reading) return;
+      reading.stopWaiting();
+      read(reading, voice, text, slow);
+    };
+    const cancelDelay = delay(() => {
+      check(); // for browsers that don't send voiceschanged
+      if (reading.utterance) return;
+      listIsComplete = synth.getVoices().length > 0;
+      finish(reading, 'no-voice');
+    }, VOICE_WAIT_MS);
+    synth.addEventListener?.('voiceschanged', check);
+    reading.stopWaiting = () => {
+      cancelDelay();
+      synth.removeEventListener?.('voiceschanged', check);
+    };
   }
 
   return {
     stop,
     speak(text, slow, onEnd) {
       stop();
+      const reading: Reading = { onEnd, stopWaiting: () => {}, utterance: null };
+      current = reading;
       const voice = pickFrenchVoice(synth.getVoices());
-      if (!voice) {
-        onEnd('no-voice');
-        return;
-      }
-      const utterance = makeUtterance(text);
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
-      utterance.rate = slow ? SLOW_RATE : NORMAL_RATE;
-      utterance.onend = () => finish(utterance, 'done');
-      utterance.onerror = () => finish(utterance, 'failed');
-      current = { utterance, onEnd };
-      synth.speak(utterance);
+      if (voice) read(reading, voice, text, slow);
+      else if (listIsComplete) finish(reading, 'no-voice');
+      else waitForVoice(reading, text, slow);
     },
   };
 }
