@@ -5,6 +5,7 @@ import { keepPunctuation } from '../lib/french.js';
 import { lookupWord, tokenize } from '../lib/gloss.js';
 import { correctionsSoFar, wordsMet } from '../lib/scene-notes.js';
 import { chatKey, loadJson, removeKey, saveJson } from '../lib/storage.js';
+import type { SpeechEnd } from '../lib/speech.js';
 import {
   addLearnerTurn,
   addReply,
@@ -18,6 +19,7 @@ import {
   type Turn,
 } from '../lib/transcript.js';
 import { sendChat } from './api.js';
+import { browserSpeaker } from './browser-speaker.js';
 import { browserStore } from './browser-store.js';
 import { el, prefersReducedMotion } from './dom.js';
 
@@ -29,6 +31,7 @@ import { el, prefersReducedMotion } from './dom.js';
  */
 export function renderChat(page: HTMLElement, scene: Scene): () => void {
   const store = browserStore();
+  const speaker = browserSpeaker();
   const key = chatKey(scene.id);
   let transcript: Transcript = parseTranscript(loadJson(store, key), scene.id) ?? startTranscript(scene);
   let waiting = false;
@@ -108,7 +111,7 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
           notesToggle,
           restart,
         ),
-        el('p', { class: 'hint', text: 'Tap a French word to see what it means. Stuck? Tap a suggestion, or write in English.' }),
+        el('p', { class: 'hint', text: 'Tap a French word to see what it means, or Listen to hear the line. Stuck? Tap a suggestion, or write in English.' }),
         log,
         el('footer', { class: 'chat-foot' }, storageWarning, status, done, suggestions, form),
       ),
@@ -165,6 +168,7 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
   }
 
   function render(): void {
+    speaker?.stop(); // the lines are rebuilt below, so a line being read would lose its Stop button
     renderNotes();
     log.replaceChildren(...transcript.turns.map(renderTurn));
     done.hidden = !transcript.goalReached;
@@ -182,7 +186,11 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
     );
     input.disabled = waiting;
     send.disabled = waiting;
-    log.lastElementChild?.scrollIntoView({ block: 'end', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    // All the way down: stopping at the last line would leave it under the suggestions and message box.
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   }
 
   function renderTurn(turn: Turn): HTMLLIElement {
@@ -250,6 +258,7 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
       line.append(word);
     }
 
+    const listen = listenButtons(turn.text);
     const english = el('p', { class: 'english', text: turn.translation ?? '' });
     english.hidden = true;
     const toggle = el('button', { class: 'toggle', text: 'Show English', attrs: { type: 'button' } });
@@ -264,9 +273,51 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
       el('p', { class: 'speaker', text: scene.speaker }),
       line,
       gloss,
-      turn.translation ? toggle : null,
+      el(
+        'div',
+        { class: 'turn-actions' },
+        ...(listen ? [listen.normal, listen.slow] : []),
+        turn.translation ? toggle : null,
+      ),
+      listen && listen.problem,
       english,
     );
+  }
+
+  /** "Listen" and "Slowly" for one line. The one being read turns into "Stop". */
+  function listenButtons(text: string) {
+    if (!speaker) return null;
+    const problem = el('p', { class: 'listen-problem', attrs: { role: 'status' } });
+    problem.hidden = true;
+
+    const button = (label: string, slow: boolean) => {
+      const node = el('button', { class: 'toggle', text: label, attrs: { type: 'button' } });
+      let reading = false;
+      node.addEventListener('click', () => {
+        if (reading) {
+          speaker.stop();
+          return;
+        }
+        problem.hidden = true;
+        speaker.speak(text, slow, (end: SpeechEnd) => {
+          reading = false;
+          node.textContent = label;
+          if (end === 'done') return;
+          problem.textContent =
+            end === 'no-voice'
+              ? 'This browser has no French voice. On Windows, Microsoft Edge has one built in. Or add French in your device\u2019s speech settings and restart.'
+              : 'The voice stopped working. Try again.';
+          problem.hidden = false;
+        });
+        // speak() ends straight away when there is no voice; only show Stop if it started.
+        if (problem.hidden) {
+          reading = true;
+          node.textContent = 'Stop';
+        }
+      });
+      return node;
+    };
+    return { normal: button('Listen', false), slow: button('Slowly', true), problem };
   }
 
   function useSuggestion(french: string): void {
@@ -355,6 +406,7 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
   return () => {
     generation++;
     controller?.abort();
+    speaker?.stop();
     document.removeEventListener('keydown', closeOnEscape);
   };
 }

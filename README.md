@@ -17,6 +17,7 @@ Get your French back by chatting in short role-play scenes in Paris, with correc
 - Replies are written by an AI, so they can contain mistakes, in the French too.
 - Your messages are sent to Google to get each reply, on the free tier, where Google may use them to improve its products. Please don't type personal information.
 - Conversations are saved only in your browser (`localStorage`). "Start over" deletes a scene's conversation.
+- Listen uses a voice on your device when there is one. If your browser only has online French voices, it sends the line to the company that makes them.
 - The server doesn't store or log what you write. To share the daily messages fairly it counts messages per visitor using a hash of the IP address (never the address itself), kept for up to a day.
 
 ## Features
@@ -24,6 +25,7 @@ Get your French back by chatting in short role-play scenes in Paris, with correc
 - **Six scenes**, each with one goal: meet Inès in a park, order at a café, buy bread, find your way in the metro, get through passport control, check in at a hotel
 - **Every reply in simple French** (level A1 to A2), built mostly from a 116-word everyday list. Friends say *tu*; everyone else says *vous*
 - **Tap a word** for its meaning, taken from that reply's own glossary or the word list. Forms lead to their word (*voudrais* to *vouloir*), *l'addition* is two words, and nouns on the list show their gender (*une baguette*). A word in neither place says that no meaning is saved; **Show English** translates the whole line
+- **Listen** to any of the character's lines, or hear it **Slowly**, with the French voices built into your browser or device (free, no API)
 - **Gentle corrections** under your line: what you wrote, a better version, and why
 - **Suggested replies** to tap when you're stuck, and starter phrases for the first message
 - **Scene notes**: the goal and whether you've reached it, the words you've met in the scene (those with a known meaning), and all your corrections. Beside the chat on wide screens, a sheet on phones
@@ -73,7 +75,7 @@ vercel dev                # http://localhost:3000
 ## Run the tests
 
 ```bash
-npm test          # 317 tests (Vitest)
+npm test          # 341 tests (Vitest)
 npm run build     # type-check, then build the site into dist/
 ```
 
@@ -106,7 +108,6 @@ Only valid requests count. If Upstash is unreachable, messages are allowed, beca
 
 ## Roadmap
 
-- **Listening:** hear each line, with the French voices built into browsers and phones
 - **Words and review:** save words from chats and review them with spaced repetition
 - **Streak and daily goal**
 - **More scenes**, and a strict mode for learners who want French only

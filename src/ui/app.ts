@@ -12,6 +12,7 @@ export function startApp(root: HTMLElement): void {
   function show(): void {
     close?.();
     close = null;
+    window.scrollTo(0, 0); // before the page is built: a chat then scrolls down to its latest line
     const route = parseRoute(location.hash);
     const scene = route.page === 'scene' ? findScene(route.sceneId) : undefined;
     if (scene) {
@@ -24,7 +25,6 @@ export function startApp(root: HTMLElement): void {
       document.title = 'salut — chat in French';
       renderPicker(renderShell(root, 'scenes', false));
     }
-    window.scrollTo(0, 0);
   }
 
   window.addEventListener('hashchange', show);
