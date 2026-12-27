@@ -4,6 +4,7 @@ import { renderAbout } from './about.js';
 import { renderChat } from './chat-screen.js';
 import { renderPicker } from './picker.js';
 import { renderShell } from './shell.js';
+import { renderWords } from './words.js';
 
 /** Shows the page for the current hash (see `src/lib/routes.ts`) and follows hash changes. */
 export function startApp(root: HTMLElement): void {
@@ -18,6 +19,9 @@ export function startApp(root: HTMLElement): void {
     if (scene) {
       document.title = `${scene.title} — salut`;
       close = renderChat(renderShell(root, 'scenes', true), scene);
+    } else if (route.page === 'words') {
+      document.title = 'Your words — salut';
+      renderWords(renderShell(root, 'words', false));
     } else if (route.page === 'about') {
       document.title = 'About — salut';
       renderAbout(renderShell(root, 'about', false));

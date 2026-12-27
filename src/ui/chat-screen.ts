@@ -18,6 +18,7 @@ import {
   type Transcript,
   type Turn,
 } from '../lib/transcript.js';
+import { WORDS_KEY, addWord, hasWord, parseWordList } from '../lib/word-list.js';
 import { sendChat } from './api.js';
 import { browserSpeaker } from './browser-speaker.js';
 import { browserStore } from './browser-store.js';
@@ -111,7 +112,7 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
           notesToggle,
           restart,
         ),
-        el('p', { class: 'hint', text: 'Tap a French word to see what it means, or Listen to hear the line. Stuck? Tap a suggestion, or write in English.' }),
+        el('p', { class: 'hint', text: 'Tap a French word to see what it means and save it, or Listen to hear the line. Stuck? Tap a suggestion, or write in English.' }),
         log,
         el('footer', { class: 'chat-foot' }, storageWarning, status, done, suggestions, form),
       ),
@@ -252,6 +253,8 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
           parts.push(el('span', { class: 'lemma', text: ` (${entry.lemma})`, attrs: { lang: 'fr' } }));
         }
         parts.push(entry ? ` \u2014 ${entry.meaning}` : ' \u2014 no meaning saved for this word');
+        const note = entry && saveWord(entry, turn);
+        if (note) parts.push(' ', el('span', { class: 'gloss-saved', text: note }));
         gloss.replaceChildren(...parts);
         gloss.hidden = false;
       });
@@ -318,6 +321,18 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
       return node;
     };
     return { normal: button('Listen', false), slow: button('Slowly', true), problem };
+  }
+
+  /** Add a tapped word to the learner's words. Returns a note to show, or null if it was there already. */
+  function saveWord(entry: GlossaryEntry, turn: Turn): string | null {
+    const before = parseWordList(loadJson(store, WORDS_KEY)); // read each time: another tab may have added words
+    if (hasWord(before, entry.lemma)) return null;
+    const after = addWord(
+      before,
+      { lemma: entry.lemma, meaning: entry.meaning, example: turn.text, exampleEnglish: turn.translation ?? '' },
+      Date.now(),
+    );
+    return after !== before && saveJson(store, WORDS_KEY, after) ? 'Saved to your words' : 'Couldn\u2019t be saved';
   }
 
   function useSuggestion(french: string): void {

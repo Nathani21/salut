@@ -5,6 +5,8 @@ describe('parseRoute', () => {
   it.each<[string, Route]>([
     ['#/scene/une-rencontre', { page: 'scene', sceneId: 'une-rencontre' }],
     ['#/scene/a-la-boulangerie', { page: 'scene', sceneId: 'a-la-boulangerie' }],
+    ['#/words', { page: 'words' }],
+    ['#/words/', { page: 'scenes' }],
     ['#/about', { page: 'about' }],
     ['#/', { page: 'scenes' }],
     ['', { page: 'scenes' }],

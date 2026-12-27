@@ -162,6 +162,7 @@ input {
 /* ---------- Scene list and About ---------- */
 
 .picker,
+.words,
 .about {
   padding: 2.5rem clamp(1.25rem, 4vw, 3rem) 2rem;
 }
@@ -269,6 +270,65 @@ input {
   max-width: 46rem;
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+/* ---------- Words ---------- */
+
+.word-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+
+.word-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 0.15rem 1rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.word-lemma {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.word-remove {
+  align-self: start;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.word-remove:hover {
+  color: var(--bad);
+}
+
+.word-meaning,
+.word-example {
+  grid-column: 1 / -1;
+}
+
+.word-example {
+  display: grid;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.word-english {
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 /* ---------- Chat: conversation + notes panel ---------- */
@@ -405,6 +465,13 @@ input {
   border-left: 3px solid var(--accent);
   background: var(--paper);
   font-size: 0.95rem;
+}
+
+.gloss-saved {
+  margin-left: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .lemma {
