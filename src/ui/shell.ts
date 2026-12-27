@@ -1,6 +1,6 @@
 import { el } from './dom.js';
 
-export type Section = 'scenes' | 'about';
+export type Section = 'scenes' | 'words' | 'about';
 
 export const REPO_URL = 'https://github.com/Nathani21/salut';
 
@@ -33,6 +33,7 @@ export function renderShell(root: HTMLElement, active: Section, focus: boolean):
             'ul',
             { class: 'nav' },
             el('li', {}, link('scenes', '#/', 'Scenes')),
+            el('li', {}, link('words', '#/words', 'Words')),
             el('li', {}, link('about', '#/about', 'About')),
           ),
         ),

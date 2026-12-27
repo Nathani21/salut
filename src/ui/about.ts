@@ -29,6 +29,9 @@ export function renderAbout(page: HTMLElement): void {
           text: 'Conversations are saved only in this browser. “Start over” in a scene deletes that conversation.',
         }),
         el('li', {
+          text: 'Words you tap are saved only in this browser too, with the line they came from. They stay when you start a scene over; remove them on the Words page.',
+        }),
+        el('li', {
           text: '\u201cListen\u201d uses the voices of your browser or device. salut picks one that runs on your device when it can; if there are only online French voices, your browser sends the line to the company that makes them.',
         }),
         el('li', {
