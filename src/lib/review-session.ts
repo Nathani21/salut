@@ -42,6 +42,19 @@ export function startSession(list: WordList, now: number): string[] {
     .map((word) => word.lemma);
 }
 
+/**
+ * The part of the queue still worth showing, given the latest saved words. Leaves out words that
+ * were removed, or reviewed in another tab and no longer due. A forgotten word (`reps` is 0) always
+ * stays: it is due in ten minutes, which can be after midnight, but belongs to this session.
+ */
+export function stillToReview(queue: readonly string[], list: WordList, now: number): string[] {
+  const end = endOfDay(now);
+  return queue.filter((lemma) => {
+    const word = list.find((w) => wordKey(w.lemma) === wordKey(lemma));
+    return word !== undefined && (word.card.reps === 0 || isDue(word.card, end));
+  });
+}
+
 /** The queue after grading its first word: a forgotten word comes back at the end. */
 export function nextInSession(queue: readonly string[], grade: Grade): string[] {
   const [first, ...rest] = queue;

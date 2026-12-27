@@ -16,3 +16,15 @@ export function browserStore(scope: StorageScope = globalThis as StorageScope): 
     return null;
   }
 }
+
+/**
+ * Runs `changed` when another tab changes what is saved under `key` (browsers don't send this to
+ * the tab that made the change). Returns a function that stops listening.
+ */
+export function onStoreChange(key: string, changed: () => void): () => void {
+  const listener = (event: StorageEvent) => {
+    if (event.key === key || event.key === null) changed(); // null: everything was cleared
+  };
+  window.addEventListener('storage', listener);
+  return () => window.removeEventListener('storage', listener);
+}

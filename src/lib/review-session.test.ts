@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SESSION_SIZE, dueLabel, dueWords, endOfDay, gradeWord, nextDue, nextInSession, sameCard, startSession,
+  SESSION_SIZE, dueLabel, dueWords, endOfDay, gradeWord, nextDue, nextInSession, sameCard, startSession, stillToReview,
 } from './review-session.js';
 import { DAY_MS, newCard, review } from './srs.js';
 import type { SavedWord } from './word-list.js';
@@ -79,6 +79,39 @@ describe('a session', () => {
     expect(nextInSession(['a'], 'again')).toEqual(['a']);
     expect(nextInSession(['a'], 'easy')).toEqual([]);
     expect(nextInSession([], 'again')).toEqual([]);
+  });
+});
+
+describe('stillToReview', () => {
+  const graded = (lemma: string, grade: 'again' | 'hard' | 'good' | 'easy', now: number) => ({
+    ...word(lemma, now),
+    card: review(newCard(now), grade, now),
+  });
+
+  it('keeps due words, in order', () => {
+    expect(stillToReview(['b', 'a'], [word('a', NOW), word('b', NOW - DAY_MS)], NOW)).toEqual(['b', 'a']);
+  });
+
+  it('drops removed words', () => {
+    expect(stillToReview(['a', 'gone'], [word('a', NOW)], NOW)).toEqual(['a']);
+  });
+
+  it.each(['hard', 'good', 'easy'] as const)('drops a word graded %s in another tab', (grade) => {
+    expect(stillToReview(['a', 'b'], [graded('a', grade, NOW), word('b', NOW)], NOW)).toEqual(['b']);
+  });
+
+  it.each([
+    ['in the afternoon', NOW],
+    ['just before midnight, so it is due tomorrow', at(27, 23, 55)],
+  ])('keeps a word forgotten %s', (_, now) => {
+    expect(stillToReview(['a'], [graded('a', 'again', now)], now)).toEqual(['a']);
+  });
+
+  it('drops a forgotten word once it is graded Good in another tab', () => {
+    const late = at(27, 23, 55);
+    const forgotten = graded('a', 'again', late);
+    const card = review(forgotten.card, 'good', late);
+    expect(stillToReview(['a'], [{ ...forgotten, card }], late)).toEqual([]);
   });
 });
 

@@ -1,10 +1,10 @@
 import { keepPunctuation } from '../lib/french.js';
-import { dueLabel, dueWords, gradeWord, nextDue, nextInSession, sameCard, startSession } from '../lib/review-session.js';
+import { dueLabel, dueWords, gradeWord, nextDue, nextInSession, sameCard, startSession, stillToReview } from '../lib/review-session.js';
 import { GRADES, review, type Grade } from '../lib/srs.js';
 import { loadJson, saveJson } from '../lib/storage.js';
 import { WORDS_KEY, parseWordList, type SavedWord } from '../lib/word-list.js';
 import { browserSpeaker } from './browser-speaker.js';
-import { browserStore } from './browser-store.js';
+import { browserStore, onStoreChange } from './browser-store.js';
 import { el } from './dom.js';
 import { listenButtons } from './listen.js';
 import { onNewDay } from './new-day.js';
@@ -35,8 +35,7 @@ export function renderReview(page: HTMLElement): () => void {
   function show(): void {
     speaker?.stop();
     const words = load();
-    // Skip words removed since the session started.
-    queue = queue.filter((lemma) => words.some((word) => word.lemma === lemma));
+    queue = stillToReview(queue, words, Date.now());
     const word = words.find((w) => w.lemma === queue[0]);
     ended = !word;
     if (word) showQuestion(word);
@@ -98,9 +97,8 @@ export function renderReview(page: HTMLElement): () => void {
       const words = load();
       const current = words.find((w) => w.lemma === word.lemma);
       if (!current || !sameCard(current.card, word.card)) {
-        // Reviewed or removed in another tab, so the dates on these buttons are wrong. Drop the word
-        // if it's no longer due; otherwise show it again with the right dates.
-        if (!dueWords(words, Date.now()).some((w) => w.lemma === word.lemma)) queue = queue.slice(1);
+        // Reviewed or removed in another tab, so the dates on these buttons are wrong. show() drops
+        // the word if it's done, or shows it again with the right dates.
         show();
         return;
       }
@@ -158,13 +156,17 @@ export function renderReview(page: HTMLElement): () => void {
   );
   show();
 
-  // On a card nothing depends on the day; the end screen says what is left for today.
-  const stopWatching = onNewDay(() => {
+  // The end screen says what is left for today, so it follows the day and other tabs. An open card
+  // is left alone: grading it checks for changes first.
+  const refreshEnd = () => {
     if (ended) showEnd();
-  });
+  };
+  const stopWatchingDay = onNewDay(refreshEnd);
+  const stopWatchingStore = onStoreChange(WORDS_KEY, refreshEnd);
 
   return () => {
-    stopWatching();
+    stopWatchingDay();
+    stopWatchingStore();
     speaker?.stop();
   };
 }

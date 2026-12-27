@@ -2,7 +2,7 @@ import { keepPunctuation } from '../lib/french.js';
 import { dueLabel, dueWords, nextDue } from '../lib/review-session.js';
 import { loadJson, saveJson } from '../lib/storage.js';
 import { WORDS_KEY, parseWordList, removeWord } from '../lib/word-list.js';
-import { browserStore } from './browser-store.js';
+import { browserStore, onStoreChange } from './browser-store.js';
 import { el } from './dom.js';
 import { onNewDay } from './new-day.js';
 
@@ -72,5 +72,10 @@ export function renderWords(page: HTMLElement): () => void {
 
   render();
   page.replaceChildren(el('main', { class: 'words' }, el('header', { class: 'masthead' }, title, summary, start), list));
-  return onNewDay(render);
+  const stopWatchingDay = onNewDay(render);
+  const stopWatchingStore = onStoreChange(WORDS_KEY, render);
+  return () => {
+    stopWatchingDay();
+    stopWatchingStore();
+  };
 }
