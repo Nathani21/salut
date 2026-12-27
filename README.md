@@ -25,7 +25,7 @@ Get your French back by chatting in short role-play scenes in Paris, with correc
 - **Six scenes**, each with one goal: meet Inès in a park, order at a café, buy bread, find your way in the metro, get through passport control, check in at a hotel
 - **Every reply in simple French** (level A1 to A2), built mostly from a 116-word everyday list. Friends say *tu*; everyone else says *vous*
 - **Tap a word** for its meaning, taken from that reply's own glossary or the word list. Forms lead to their word (*voudrais* to *vouloir*), *l'addition* is two words, and nouns on the list show their gender (*une baguette*). A word in neither place says that no meaning is saved; **Show English** translates the whole line
-- **Your words**: every word you tap is saved in your browser with the line it came from, on the Words page
+- **Your words**: tap a word with a known meaning and it's saved in your browser with the line it came from, on the Words page
 - **Listen** to any of the character's lines, or hear it **Slowly**, with the French voices built into your browser or device (free, no API)
 - **Gentle corrections** under your line: what you wrote, a better version, and why
 - **Suggested replies** to tap when you're stuck, and starter phrases for the first message

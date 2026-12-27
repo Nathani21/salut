@@ -7,7 +7,7 @@ import { el } from './dom.js';
 /** The learner's saved words, newest first, each with the line it came from. */
 export function renderWords(page: HTMLElement): void {
   const store = browserStore();
-  // Read from storage each time, so words saved in another tab are never overwritten.
+  // Read from storage each time, so words saved earlier in another tab are kept.
   const load = () => parseWordList(loadJson(store, WORDS_KEY));
 
   const title = el('h1', { class: 'page-title', text: 'Your words', attrs: { tabindex: '-1' } });
