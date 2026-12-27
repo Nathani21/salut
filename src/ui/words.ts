@@ -4,9 +4,10 @@ import { loadJson, saveJson } from '../lib/storage.js';
 import { WORDS_KEY, parseWordList, removeWord } from '../lib/word-list.js';
 import { browserStore } from './browser-store.js';
 import { el } from './dom.js';
+import { onNewDay } from './new-day.js';
 
-/** The learner's saved words, newest first, each with the line it came from. */
-export function renderWords(page: HTMLElement): void {
+/** The learner's saved words, newest first, each with the line it came from. Returns a function that closes the page. */
+export function renderWords(page: HTMLElement): () => void {
   const store = browserStore();
   // Read from storage each time, so words saved earlier in another tab are kept.
   const load = () => parseWordList(loadJson(store, WORDS_KEY));
@@ -71,4 +72,5 @@ export function renderWords(page: HTMLElement): void {
 
   render();
   page.replaceChildren(el('main', { class: 'words' }, el('header', { class: 'masthead' }, title, summary, start), list));
+  return onNewDay(render);
 }

@@ -1,5 +1,5 @@
 import { keepPunctuation } from '../lib/french.js';
-import { dueLabel, dueWords, gradeWord, nextDue, nextInSession, startSession } from '../lib/review-session.js';
+import { dueLabel, dueWords, gradeWord, nextDue, nextInSession, sameCard, startSession } from '../lib/review-session.js';
 import { GRADES, review, type Grade } from '../lib/srs.js';
 import { loadJson, saveJson } from '../lib/storage.js';
 import { WORDS_KEY, parseWordList, type SavedWord } from '../lib/word-list.js';
@@ -7,6 +7,7 @@ import { browserSpeaker } from './browser-speaker.js';
 import { browserStore } from './browser-store.js';
 import { el } from './dom.js';
 import { listenButtons } from './listen.js';
+import { onNewDay } from './new-day.js';
 
 const GRADE_LABELS: Record<Grade, string> = { again: 'Forgot', hard: 'Hard', good: 'Good', easy: 'Easy' };
 
@@ -23,6 +24,7 @@ export function renderReview(page: HTMLElement): () => void {
 
   let queue = startSession(load(), Date.now());
   let reviewed = 0;
+  let ended = false;
 
   const title = el('h1', { class: 'page-title', text: 'Review', attrs: { tabindex: '-1' } });
   const progress = el('p', { class: 'tagline', attrs: { role: 'status' } });
@@ -36,6 +38,7 @@ export function renderReview(page: HTMLElement): () => void {
     // Skip words removed since the session started.
     queue = queue.filter((lemma) => words.some((word) => word.lemma === lemma));
     const word = words.find((w) => w.lemma === queue[0]);
+    ended = !word;
     if (word) showQuestion(word);
     else showEnd();
   }
@@ -92,7 +95,16 @@ export function renderReview(page: HTMLElement): () => void {
       el('small', { text: when }),
     );
     button.addEventListener('click', () => {
-      const saved = saveJson(store, WORDS_KEY, gradeWord(load(), word.lemma, grade, Date.now()));
+      const words = load();
+      const current = words.find((w) => w.lemma === word.lemma);
+      if (!current || !sameCard(current.card, word.card)) {
+        // Reviewed or removed in another tab, so the dates on these buttons are wrong. Drop the word
+        // if it's no longer due; otherwise show it again with the right dates.
+        if (!dueWords(words, Date.now()).some((w) => w.lemma === word.lemma)) queue = queue.slice(1);
+        show();
+        return;
+      }
+      const saved = saveJson(store, WORDS_KEY, gradeWord(words, word.lemma, grade, Date.now()));
       problem.textContent = 'That answer couldn\u2019t be saved: this browser is blocking storage.';
       problem.hidden = saved;
       if (!saved) return; // stay on the card, so the answer can be given again
@@ -146,5 +158,13 @@ export function renderReview(page: HTMLElement): () => void {
   );
   show();
 
-  return () => speaker?.stop();
+  // On a card nothing depends on the day; the end screen says what is left for today.
+  const stopWatching = onNewDay(() => {
+    if (ended) showEnd();
+  });
+
+  return () => {
+    stopWatching();
+    speaker?.stop();
+  };
 }

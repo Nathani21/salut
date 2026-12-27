@@ -22,7 +22,7 @@ export function startApp(root: HTMLElement): void {
       close = renderChat(renderShell(root, 'scenes', true), scene);
     } else if (route.page === 'words') {
       document.title = 'Your words — salut';
-      renderWords(renderShell(root, 'words', false));
+      close = renderWords(renderShell(root, 'words', false));
     } else if (route.page === 'review') {
       document.title = 'Review — salut';
       close = renderReview(renderShell(root, 'words', false));

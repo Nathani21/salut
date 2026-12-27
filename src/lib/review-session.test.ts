@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SESSION_SIZE, dueLabel, dueWords, endOfDay, gradeWord, nextDue, nextInSession, startSession,
+  SESSION_SIZE, dueLabel, dueWords, endOfDay, gradeWord, nextDue, nextInSession, sameCard, startSession,
 } from './review-session.js';
 import { DAY_MS, newCard, review } from './srs.js';
 import type { SavedWord } from './word-list.js';
@@ -50,6 +50,18 @@ describe('gradeWord', () => {
 
   it('gives back the same list for a word that is gone', () => {
     expect(gradeWord(list, 'un thé', 'good', NOW)).toBe(list);
+  });
+});
+
+describe('sameCard', () => {
+  const card = newCard(NOW);
+
+  it('is true for an equal card', () => {
+    expect(sameCard(card, { ...card })).toBe(true);
+  });
+
+  it.each(['reps', 'interval', 'ease', 'lapses', 'due'] as const)('is false when %s changed', (field) => {
+    expect(sameCard(card, { ...card, [field]: card[field] + 1 })).toBe(false);
   });
 });
 

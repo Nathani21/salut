@@ -1,5 +1,5 @@
 import { wordKey } from './gloss.js';
-import { isDue, review, type Grade } from './srs.js';
+import { isDue, review, type CardState, type Grade } from './srs.js';
 import type { SavedWord, WordList } from './word-list.js';
 
 /**
@@ -26,6 +26,13 @@ export function gradeWord(list: WordList, lemma: string, grade: Grade, now: numb
   const key = wordKey(lemma);
   if (!list.some((word) => wordKey(word.lemma) === key)) return list;
   return list.map((word) => (wordKey(word.lemma) === key ? { ...word, card: review(word.card, grade, now) } : word));
+}
+
+/** True when nothing about a card's schedule has changed, for example in another tab. */
+export function sameCard(a: CardState, b: CardState): boolean {
+  return (
+    a.reps === b.reps && a.interval === b.interval && a.ease === b.ease && a.lapses === b.lapses && a.due === b.due
+  );
 }
 
 /** The words of a new session, by lemma. */
