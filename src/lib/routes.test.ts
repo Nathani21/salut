@@ -7,6 +7,7 @@ describe('parseRoute', () => {
     ['#/scene/a-la-boulangerie', { page: 'scene', sceneId: 'a-la-boulangerie' }],
     ['#/words', { page: 'words' }],
     ['#/words/', { page: 'scenes' }],
+    ['#/review', { page: 'review' }],
     ['#/about', { page: 'about' }],
     ['#/', { page: 'scenes' }],
     ['', { page: 'scenes' }],

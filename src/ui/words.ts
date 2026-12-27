@@ -1,4 +1,5 @@
 import { keepPunctuation } from '../lib/french.js';
+import { dueLabel, dueWords, nextDue } from '../lib/review-session.js';
 import { loadJson, saveJson } from '../lib/storage.js';
 import { WORDS_KEY, parseWordList, removeWord } from '../lib/word-list.js';
 import { browserStore } from './browser-store.js';
@@ -12,10 +13,24 @@ export function renderWords(page: HTMLElement): void {
 
   const title = el('h1', { class: 'page-title', text: 'Your words', attrs: { tabindex: '-1' } });
   const summary = el('p', { class: 'tagline', attrs: { role: 'status' } });
+  const start = el('p', { class: 'review-start' });
   const list = el('ul', { class: 'word-cards' });
 
   function render(): void {
-    const words = [...load()].reverse();
+    const saved = load();
+    const now = Date.now();
+    const due = dueWords(saved, now).length;
+    const next = nextDue(saved);
+    start.hidden = next === null;
+    if (due > 0) {
+      start.replaceChildren(
+        el('a', { class: 'primary', text: `Review ${due} ${due === 1 ? 'word' : 'words'}`, attrs: { href: '#/review' } }),
+      );
+    } else if (next !== null) {
+      start.textContent = `Nothing to review today. Next review ${dueLabel(next, now)}.`;
+    }
+
+    const words = [...saved].reverse();
     summary.textContent =
       words.length === 0
         ? 'Nothing here yet. Tap a word in a chat to see its meaning, and it\u2019s saved here.'
@@ -41,6 +56,7 @@ export function renderWords(page: HTMLElement): void {
           el('span', { class: 'word-lemma', text: word.lemma, attrs: { lang: 'fr' } }),
           remove,
           el('span', { class: 'word-meaning', text: word.meaning }),
+          el('span', { class: 'word-due', text: `Review ${dueLabel(word.card.due, now)}` }),
           word.example !== '' &&
             el(
               'span',
@@ -54,5 +70,5 @@ export function renderWords(page: HTMLElement): void {
   }
 
   render();
-  page.replaceChildren(el('main', { class: 'words' }, el('header', { class: 'masthead' }, title, summary), list));
+  page.replaceChildren(el('main', { class: 'words' }, el('header', { class: 'masthead' }, title, summary, start), list));
 }

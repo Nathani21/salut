@@ -5,7 +5,6 @@ import { keepPunctuation } from '../lib/french.js';
 import { lookupWord, tokenize } from '../lib/gloss.js';
 import { correctionsSoFar, wordsMet } from '../lib/scene-notes.js';
 import { chatKey, loadJson, removeKey, saveJson } from '../lib/storage.js';
-import type { SpeechEnd } from '../lib/speech.js';
 import {
   addLearnerTurn,
   addReply,
@@ -19,6 +18,7 @@ import {
   type Turn,
 } from '../lib/transcript.js';
 import { WORDS_KEY, addWord, hasWord, parseWordList } from '../lib/word-list.js';
+import { listenButtons } from './listen.js';
 import { sendChat } from './api.js';
 import { browserSpeaker } from './browser-speaker.js';
 import { browserStore } from './browser-store.js';
@@ -261,7 +261,7 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
       line.append(word);
     }
 
-    const listen = listenButtons(turn.text);
+    const listen = listenButtons(speaker, turn.text);
     const english = el('p', { class: 'english', text: turn.translation ?? '' });
     english.hidden = true;
     const toggle = el('button', { class: 'toggle', text: 'Show English', attrs: { type: 'button' } });
@@ -285,42 +285,6 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
       listen && listen.problem,
       english,
     );
-  }
-
-  /** "Listen" and "Slowly" for one line. The one being read turns into "Stop". */
-  function listenButtons(text: string) {
-    if (!speaker) return null;
-    const problem = el('p', { class: 'listen-problem', attrs: { role: 'status' } });
-    problem.hidden = true;
-
-    const button = (label: string, slow: boolean) => {
-      const node = el('button', { class: 'toggle', text: label, attrs: { type: 'button' } });
-      let reading = false;
-      node.addEventListener('click', () => {
-        if (reading) {
-          speaker.stop();
-          return;
-        }
-        problem.hidden = true;
-        speaker.speak(text, slow, (end: SpeechEnd) => {
-          reading = false;
-          node.textContent = label;
-          if (end === 'done') return;
-          problem.textContent =
-            end === 'no-voice'
-              ? 'This browser has no French voice. On Windows, Microsoft Edge has one built in. Or add French in your device\u2019s speech settings and restart.'
-              : 'The voice stopped working. Try again.';
-          problem.hidden = false;
-        });
-        // speak() ends straight away when there is no voice; only show Stop if it started.
-        if (problem.hidden) {
-          reading = true;
-          node.textContent = 'Stop';
-        }
-      });
-      return node;
-    };
-    return { normal: button('Listen', false), slow: button('Slowly', true), problem };
   }
 
   /** Add a tapped word to the learner's words. Returns a note to show, or null if it was there already. */
