@@ -31,6 +31,10 @@ reviews:
       instructions: >-
         The learner's saved words. Pure, never mutates; saved data is untrusted; one broken entry
         must never lose the others, and progress on a word must never be reset by saving it again.
+    - path: "src/lib/review-session.ts"
+      instructions: >-
+        Review order and dates. Pure. "Today" is the learner's local day; check midnight and
+        daylight-saving edges. Grading must change only the graded word.
     - path: "src/lib/speech.ts"
       instructions: >-
         Reads lines with the browser's voices. Must never read French with a non-French voice,

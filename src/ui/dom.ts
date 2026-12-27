@@ -31,3 +31,16 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 export function prefersReducedMotion(): boolean {
   return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
+
+/**
+ * Rebuild part of a page in the background without moving a keyboard user. If the focused button
+ * or link was rebuilt, its replacement gets the focus; if it's gone, the page title does.
+ */
+export function keepFocus(page: HTMLElement, rebuild: () => void): void {
+  const name = (node: Element) => node.getAttribute('aria-label') ?? node.getAttribute('href') ?? node.textContent;
+  const focused = document.activeElement;
+  rebuild();
+  if (!focused || focused === document.body || focused.isConnected) return;
+  const same = [...page.querySelectorAll<HTMLElement>('a, button')].find((node) => name(node) === name(focused));
+  (same ?? page.querySelector<HTMLElement>('h1'))?.focus();
+}

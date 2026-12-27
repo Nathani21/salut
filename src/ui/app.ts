@@ -3,6 +3,7 @@ import { parseRoute } from '../lib/routes.js';
 import { renderAbout } from './about.js';
 import { renderChat } from './chat-screen.js';
 import { renderPicker } from './picker.js';
+import { renderReview } from './review.js';
 import { renderShell } from './shell.js';
 import { renderWords } from './words.js';
 
@@ -21,7 +22,10 @@ export function startApp(root: HTMLElement): void {
       close = renderChat(renderShell(root, 'scenes', true), scene);
     } else if (route.page === 'words') {
       document.title = 'Your words — salut';
-      renderWords(renderShell(root, 'words', false));
+      close = renderWords(renderShell(root, 'words', false));
+    } else if (route.page === 'review') {
+      document.title = 'Review — salut';
+      close = renderReview(renderShell(root, 'words', false));
     } else if (route.page === 'about') {
       document.title = 'About — salut';
       renderAbout(renderShell(root, 'about', false));
