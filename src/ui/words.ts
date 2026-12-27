@@ -3,7 +3,7 @@ import { dueLabel, dueWords, nextDue } from '../lib/review-session.js';
 import { loadJson, saveJson } from '../lib/storage.js';
 import { WORDS_KEY, parseWordList, removeWord } from '../lib/word-list.js';
 import { browserStore, onStoreChange } from './browser-store.js';
-import { el } from './dom.js';
+import { el, keepFocus } from './dom.js';
 import { onNewDay } from './new-day.js';
 
 /** The learner's saved words, newest first, each with the line it came from. Returns a function that closes the page. */
@@ -72,8 +72,9 @@ export function renderWords(page: HTMLElement): () => void {
 
   render();
   page.replaceChildren(el('main', { class: 'words' }, el('header', { class: 'masthead' }, title, summary, start), list));
-  const stopWatchingDay = onNewDay(render);
-  const stopWatchingStore = onStoreChange(WORDS_KEY, render);
+  const refresh = () => keepFocus(page, render);
+  const stopWatchingDay = onNewDay(refresh);
+  const stopWatchingStore = onStoreChange(WORDS_KEY, refresh);
   return () => {
     stopWatchingDay();
     stopWatchingStore();

@@ -5,7 +5,7 @@ import { loadJson, saveJson } from '../lib/storage.js';
 import { WORDS_KEY, parseWordList, type SavedWord } from '../lib/word-list.js';
 import { browserSpeaker } from './browser-speaker.js';
 import { browserStore, onStoreChange } from './browser-store.js';
-import { el } from './dom.js';
+import { el, keepFocus } from './dom.js';
 import { listenButtons } from './listen.js';
 import { onNewDay } from './new-day.js';
 
@@ -39,7 +39,10 @@ export function renderReview(page: HTMLElement): () => void {
     const word = words.find((w) => w.lemma === queue[0]);
     ended = !word;
     if (word) showQuestion(word);
-    else showEnd();
+    else {
+      showEnd();
+      title.focus(); // the last card's buttons are gone
+    }
   }
 
   function showQuestion(word: SavedWord): void {
@@ -136,7 +139,6 @@ export function renderReview(page: HTMLElement): () => void {
         left > 0 ? more : el('a', { class: 'primary', text: 'Pick a scene', attrs: { href: '#/' } }),
       ),
     );
-    title.focus();
   }
 
   page.replaceChildren(
@@ -159,7 +161,7 @@ export function renderReview(page: HTMLElement): () => void {
   // The end screen says what is left for today, so it follows the day and other tabs. An open card
   // is left alone: grading it checks for changes first.
   const refreshEnd = () => {
-    if (ended) showEnd();
+    if (ended) keepFocus(page, showEnd);
   };
   const stopWatchingDay = onNewDay(refreshEnd);
   const stopWatchingStore = onStoreChange(WORDS_KEY, refreshEnd);
