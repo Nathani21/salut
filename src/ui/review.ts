@@ -6,6 +6,7 @@ import { WORDS_KEY, parseWordList, type SavedWord } from '../lib/word-list.js';
 import { browserSpeaker } from './browser-speaker.js';
 import { browserStore, onStoreChange } from './browser-store.js';
 import { el, keepFocus } from './dom.js';
+import { earnPoint } from './goal.js';
 import { listenButtons } from './listen.js';
 import { onNewDay } from './new-day.js';
 
@@ -30,6 +31,7 @@ export function renderReview(page: HTMLElement): () => void {
   const progress = el('p', { class: 'tagline', attrs: { role: 'status' } });
   const problem = el('p', { class: 'listen-problem', attrs: { role: 'alert' } });
   problem.hidden = true;
+  const goalNote = el('p', { class: 'goal-note', attrs: { role: 'status' } });
   const body = el('div');
 
   function show(): void {
@@ -109,7 +111,11 @@ export function renderReview(page: HTMLElement): () => void {
       problem.textContent = 'That answer couldn\u2019t be saved: this browser is blocking storage.';
       problem.hidden = saved;
       if (!saved) return; // stay on the card, so the answer can be given again
-      if (grade !== 'again') reviewed++;
+      goalNote.textContent = '';
+      if (grade !== 'again') {
+        reviewed++;
+        goalNote.textContent = earnPoint() ?? '';
+      }
       queue = nextInSession(queue, grade);
       show();
     });
@@ -153,6 +159,7 @@ export function renderReview(page: HTMLElement): () => void {
         progress,
       ),
       problem,
+      goalNote,
       body,
     ),
   );

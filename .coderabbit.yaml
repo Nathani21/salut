@@ -31,6 +31,10 @@ reviews:
       instructions: >-
         The learner's saved words. Pure, never mutates; saved data is untrusted; one broken entry
         must never lose the others, and progress on a word must never be reset by saving it again.
+    - path: "src/lib/progress.ts"
+      instructions: >-
+        Daily goal and streak. Pure. Days are the learner's local days; check midnight,
+        daylight saving, travel and wrong clocks. A day must never count twice.
     - path: "src/lib/review-session.ts"
       instructions: >-
         Review order and dates. Pure. "Today" is the learner's local day; check midnight and

@@ -18,6 +18,7 @@ import {
   type Turn,
 } from '../lib/transcript.js';
 import { WORDS_KEY, addWord, hasWord, parseWordList } from '../lib/word-list.js';
+import { earnPoint } from './goal.js';
 import { listenButtons } from './listen.js';
 import { sendChat } from './api.js';
 import { browserSpeaker } from './browser-speaker.js';
@@ -338,7 +339,7 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
     status.classList.toggle('error', !result.ok);
     if (result.ok) {
       transcript = addReply(transcript, result.value);
-      status.textContent = '';
+      status.textContent = earnPoint() ?? '';
     } else {
       transcript = before;
       input.value = text;
