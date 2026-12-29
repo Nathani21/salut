@@ -69,6 +69,14 @@ describe("the scenes' French", () => {
   });
 });
 
+describe('the pharmacy', () => {
+  it('tells the AI to name no medicines or doses, and asks the learner only to play an illness', () => {
+    const scene = findScene('a-la-pharmacie');
+    expect(scene?.character).toContain('never names medicines or doses');
+    expect(scene?.task).toMatch(/^Play someone/);
+  });
+});
+
 describe('findScene', () => {
   it('finds a scene by id', () => {
     expect(findScene('a-la-boulangerie')?.title).toBe('À la boulangerie');
