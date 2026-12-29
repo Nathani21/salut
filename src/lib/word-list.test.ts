@@ -53,6 +53,46 @@ describe('addWord', () => {
   });
 });
 
+describe("a noun saved with l'", () => {
+  const card = { reps: 3, interval: 8, ease: 2.5, lapses: 1, due: NOW };
+  const elided = { ...saved({ ...baguette, lemma: "l'addition", meaning: 'bill' }), card };
+  const gendered = { ...baguette, lemma: 'une addition', meaning: 'the bill', example: 'Une addition ?' };
+
+  it('gets its gender on the same card, keeping everything else', () => {
+    const list = [saved(prendre), elided];
+    expect(addWord(list, gendered, NOW + 1)).toEqual([saved(prendre), { ...elided, lemma: 'une addition' }]);
+    expect(list[1]).toBe(elided);
+  });
+
+  it('gets its gender even in a full list, and with a curly apostrophe', () => {
+    const curly = { ...elided, lemma: 'L\u2019addition' };
+    const others = Array.from({ length: MAX_SAVED_WORDS - 1 }, (_, i) => saved({ ...baguette, lemma: `mot ${i}` }));
+    const list = addWord([curly, ...others], gendered, NOW);
+    expect(list).toHaveLength(MAX_SAVED_WORDS);
+    expect(list[0]?.lemma).toBe('une addition');
+  });
+
+  it('renames only the best known of two spellings, so a reload keeps both cards', () => {
+    const spaced = { ...elided, lemma: "l' addition", card: { ...card, reps: 8 } };
+    const list = addWord([elided, spaced], gendered, NOW);
+    expect(list).toEqual([elided, { ...spaced, lemma: 'une addition' }]);
+    expect(parseWordList(JSON.parse(JSON.stringify(list)))).toEqual(list);
+  });
+
+  it('is not saved again when the noun is there with its gender', () => {
+    const list = [saved(gendered)];
+    expect(hasWord(list, "l'addition")).toBe(true);
+    expect(addWord(list, { ...baguette, lemma: "l'addition" }, NOW)).toBe(list);
+  });
+
+  it('is not mixed up with other words', () => {
+    expect(hasWord([elided], 'une addition')).toBe(false);
+    expect(hasWord([saved(gendered)], 'addition')).toBe(false);
+    expect(addWord([elided], { ...baguette, lemma: 'une eau' }, NOW)).toHaveLength(2);
+    expect(addWord([saved({ ...baguette, lemma: "l'" })], gendered, NOW)).toHaveLength(2);
+  });
+});
+
 describe('hasWord and removeWord', () => {
   const list = [saved(baguette), saved(prendre)];
 

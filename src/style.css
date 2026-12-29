@@ -555,6 +555,59 @@ input {
   font-size: 1.35rem;
 }
 
+.recall-hint {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--muted);
+}
+
+.recall {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.recall > button {
+  flex: none;
+}
+
+.recall-input {
+  /* From zero up, so the button always keeps its place beside it on a phone. */
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  max-width: 20rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-family: var(--serif);
+  font-size: 1.2rem;
+}
+
+.answer > .verdict {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.answer > .verdict.right,
+.answer > .verdict.unsure,
+.answer > .verdict.accents {
+  color: var(--good);
+}
+
+.answer > .recall-answer {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 600;
+}
+
+.answer .turn-actions {
+  justify-content: center;
+}
+
 .review-buttons {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));

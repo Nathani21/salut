@@ -242,7 +242,7 @@ export function sceneInstructions(scene: Scene, words: readonly Word[]): string 
     '- If the learner writes in English or makes mistakes, still reply in French, and show the correct French in "corrections".',
     '- In "corrections", list real mistakes only: wrong words, genders, verb forms, word order, or "tu" and "vous" mixed up. Ignore missing accents, capital letters and punctuation, but always write "better" with correct accents. Explain each mistake in simple English, in under 15 words.',
     '- In "glossary", list every French word of your reply. "word" is exactly as in the reply, "lemma" is the dictionary form, "meaning" is a short English meaning.',
-    '- In "glossary", split shortened words, so "l\'addition" is "l\'" and "addition", and split questions like "voulez-vous" into "voulez" and "vous". Give nouns in "lemma" with their gender: "un café", "une baguette".',
+    '- In "glossary", split shortened words, so "l\'addition" is "l\'" and "addition", and split questions like "voulez-vous" into "voulez" and "vous". Give nouns in "lemma" with their gender: "un café", "une baguette", and "un arbre", never "l\'arbre".',
     '- In "suggestions", give two or three short French replies the learner could send next, using simple words, each with English.',
     '- Set "goalReached" to true once the learner has done the goal; then end the scene kindly, in character.',
     '- Keep everything friendly and suitable for all ages.',

@@ -31,6 +31,10 @@ reviews:
       instructions: >-
         The learner's saved words. Pure, never mutates; saved data is untrusted; one broken entry
         must never lose the others, and progress on a word must never be reset by saving it again.
+    - path: "src/lib/recall.ts"
+      instructions: >-
+        Asks for a word in French and checks the typed answer. The check only suggests a grade.
+        Nothing shown before the answer may contain the French word.
     - path: "src/lib/progress.ts"
       instructions: >-
         Daily goal and streak. Pure. Days are the learner's local days; check midnight,
