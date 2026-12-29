@@ -50,8 +50,10 @@ export function renderReview(page: HTMLElement): () => void {
   }
 
   function showQuestion(word: SavedWord): void {
-    if (directionOf(word.card) === 'meaning') askMeaning(word);
-    else askFrench(word);
+    // Null for a word like "croissant", whose English is the French: it keeps asking for the meaning.
+    const asked = directionOf(word.card) === 'french' ? askedMeaning(word.meaning, word.lemma) : null;
+    if (asked === null) askMeaning(word);
+    else askFrench(word, asked);
   }
 
   /** The French word is shown; the learner thinks of its meaning. */
@@ -82,7 +84,7 @@ export function renderReview(page: HTMLElement): () => void {
   }
 
   /** The meaning is shown; the learner types the French. Nothing French, not even Listen, until then. */
-  function askFrench(word: SavedWord): void {
+  function askFrench(word: SavedWord, asked: string): void {
     setQuestion('How do you say it in French?');
     const answer = el('div', { class: 'answer' });
     const buttons = el('div', { class: 'review-buttons' });
@@ -118,7 +120,7 @@ export function renderReview(page: HTMLElement): () => void {
       el(
         'div',
         { class: 'flashcard' },
-        el('h2', { text: askedMeaning(word.meaning, word.lemma) }),
+        el('h2', { text: asked }),
         // The translated line shows which sense is meant ("hi" or "hello"?), without any French.
         hint && el('p', { class: 'recall-hint', text: `As in: ${hint}` }),
         form,
@@ -141,6 +143,8 @@ export function renderReview(page: HTMLElement): () => void {
         return ['Right! Mind the accents:'];
       case 'article':
         return ['Almost. Mind the article:'];
+      case 'unsure':
+        return ['Right word! This card doesn\u2019t say whether it\u2019s un or une:'];
       case 'wrong':
         return ['You wrote \u201c', el('span', { text: typed, attrs: { lang: 'fr' } }), '\u201d. The word was:'];
       case 'empty':

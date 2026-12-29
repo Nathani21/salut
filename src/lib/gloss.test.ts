@@ -86,6 +86,16 @@ describe('lookupWord', () => {
     expect(lookupWord('cartes', bare, WORDS)).toEqual({ word: 'cartes', lemma: 'une carte', meaning: 'menus' });
   });
 
+  it.each(["l'addition", 'L\u2019addition'])('shows the gender of a noun the glossary gives as %s', (lemma) => {
+    const entry = [{ word: 'addition', lemma, meaning: 'bill' }];
+    expect(lookupWord('addition', entry, WORDS)?.lemma).toBe('une addition');
+  });
+
+  it('keeps a noun with "l\'" that the word list does not know', () => {
+    const entry = [{ word: 'arbre', lemma: "l'arbre", meaning: 'tree' }];
+    expect(lookupWord('arbre', entry, WORDS)).toEqual(entry[0]);
+  });
+
   it('reads "s\'" as "si" before il or ils, and as "se" before anything else', () => {
     expect(lookupWord("s'", [], WORDS, 'il')).toEqual({ word: "s'", lemma: 'si', meaning: 'if' });
     expect(lookupWord("S'", [], WORDS, 'ils')?.lemma).toBe('si');

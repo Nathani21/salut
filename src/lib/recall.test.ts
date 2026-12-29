@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WORDS } from '../data/words.js';
+import { stripAccents } from './french.js';
 import { SUGGESTED_GRADE, askedHint, askedMeaning, checkAnswer, directionOf, type Answer } from './recall.js';
 import { newCard, review } from './srs.js';
 import { headword } from './vocab.js';
@@ -21,6 +22,14 @@ describe('checkAnswer', () => {
   it.each<[string, string, Answer]>([
     ['une baguette', 'une baguette', 'right'],
     ['  Une   Baguette. ', 'une baguette', 'right'],
+    ['bonjour,', 'bonjour', 'right'],
+    ['bonjour;', 'bonjour', 'right'],
+    ['bonjour :', 'bonjour', 'right'],
+    ["l'arbre", "l'arbre", 'right'],
+    ['arbre', "l'arbre", 'right'],
+    ['un arbre', "l'arbre", 'unsure'],
+    ['une arbre', "l'arbre", 'unsure'],
+    ['les arbre', "l'arbre", 'article'],
     ['la baguette', 'une baguette', 'right'],
     ['le pain', 'un pain', 'right'],
     ['un pain', 'le pain', 'right'],
@@ -57,7 +66,7 @@ describe('checkAnswer', () => {
   });
 
   it('suggests a grade for each answer', () => {
-    expect(SUGGESTED_GRADE).toEqual({ right: 'good', accents: 'good', article: 'hard', wrong: 'again', empty: 'again' });
+    expect(SUGGESTED_GRADE).toEqual({ right: 'good', accents: 'good', article: 'hard', unsure: 'good', wrong: 'again', empty: 'again' });
   });
 });
 
@@ -67,6 +76,11 @@ describe('askedHint', () => {
     ['Do you want a baguette?', 'une baguette', null],
     ['Two croissants, please.', 'un croissant', null],
     ['The cafe is open.', 'un café', null],
+    ["The 'baguette' is warm.", 'une baguette', null],
+    ['The \u2018baguette\u2019 is warm.', 'une baguette', null],
+    ["The baguette's crust is crisp.", 'une baguette', null],
+    ['A baguette-shaped bag', 'une baguette', null],
+    ['See you today.', "aujourd'hui", 'See you today.'],
     ['I am tired.', 'un', 'I am tired.'],
     ['Unusual, no?', 'un', 'Unusual, no?'],
     ['', 'salut', null],
@@ -76,7 +90,7 @@ describe('askedHint', () => {
 });
 
 describe('askedMeaning', () => {
-  it.each([
+  it.each<[string, string, string | null]>([
     ["to call (je m'appelle = my name is)", 'appeler', 'to call'],
     ['it, that (ça va ? = how are you?)', 'ça', 'it, that'],
     ['is it (est-ce que starts a question)', 'est-ce', 'is it'],
@@ -84,17 +98,26 @@ describe('askedMeaning', () => {
     ['your (tu)', 'ton', 'your (tu)'],
     ['bill (in a café)', 'une addition', 'bill (in a café)'],
     ['to go, to be (well)', 'aller', 'to go, to be (well)'],
-    ['(oui = yes)', 'oui', '(oui = yes)'],
+    ['(oui = yes)', 'oui', null],
+    ['croissant', 'un croissant', null],
+    ['hotel', 'un hôtel', null],
+    ['coffee, café', 'un café', 'coffee'],
+    ['metro, underground', 'un métro', 'underground'],
+    ["tree (l'arbre)", "l'arbre", 'tree'],
+    ['bill (in a shop, or a café)', 'une addition', 'bill (in a shop, or a café)'],
   ])('%s, for %s, asks "%s"', (meaning, lemma, asked) => {
     expect(askedMeaning(meaning, lemma)).toBe(asked);
   });
 
-  it('never gives the answer away in a note, for any word of the list', () => {
+  it('leaves only the words that are the same in English without a question', () => {
+    const none = WORDS.filter((word) => askedMeaning(word.meanings.join(', '), headword(word)) === null);
+    expect(none.map((word) => word.lemma)).toEqual(['croissant', 'baguette', 'euro', 'station', 'hôtel']);
+  });
+
+  it('never shows the French word, for any word of the list', () => {
     for (const word of WORDS) {
-      const asked = askedMeaning(word.meanings.join(', '), headword(word));
-      const notes = [...asked.matchAll(/\(([^)]*)\)/g)].map((m) => ` ${m[1]} `);
-      expect(notes.filter((note) => note.includes('=') || note.includes(` ${word.lemma} `))).toEqual([]);
-      expect(asked.length).toBeGreaterThan(0);
+      const asked = askedMeaning(word.meanings.join(', '), headword(word)) ?? '';
+      expect(stripAccents(asked).split(/[^\p{L}'-]+/u)).not.toContain(stripAccents(word.lemma));
     }
   });
 });

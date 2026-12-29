@@ -594,6 +594,7 @@ input {
 }
 
 .answer > .verdict.right,
+.answer > .verdict.unsure,
 .answer > .verdict.accents {
   color: var(--good);
 }

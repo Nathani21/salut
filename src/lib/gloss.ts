@@ -59,7 +59,9 @@ export function lookupWord(
     (entry) => wordKey(entry.word) === key && (reading === null || wordKey(entry.lemma) === reading),
   );
   if (fromReply) {
-    const noun = words.find((w) => w.pos === 'noun' && wordKey(w.lemma) === wordKey(fromReply.lemma));
+    // "l'addition" hides the gender that the word list knows: "une addition".
+    const bare = wordKey(fromReply.lemma).replace(/^l'\s*(?=\p{L})/u, '');
+    const noun = words.find((w) => w.pos === 'noun' && wordKey(w.lemma) === bare);
     return noun ? { ...fromReply, lemma: headword(noun) } : fromReply;
   }
   const listKey = reading ?? key;

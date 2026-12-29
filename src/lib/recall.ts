@@ -21,16 +21,18 @@ export function directionOf(card: CardState): Direction {
  * - "right": the word, whatever its capitals, end punctuation or kind of apostrophe
  * - "accents": right except for the accents
  * - "article": the right noun with the wrong article, or with none that shows its gender
+ * - "unsure": the right noun with "un" or "une", when the card itself only says "l'"
  * - "wrong": anything else
  * - "empty": nothing typed
  */
-export type Answer = 'right' | 'accents' | 'article' | 'wrong' | 'empty';
+export type Answer = 'right' | 'accents' | 'article' | 'unsure' | 'wrong' | 'empty';
 
 /** The grade to offer first after each answer. */
 export const SUGGESTED_GRADE: Record<Answer, Grade> = {
   right: 'good',
   accents: 'good',
   article: 'hard',
+  unsure: 'good',
   wrong: 'again',
   empty: 'again',
 };
@@ -55,7 +57,7 @@ function split(text: string): Parts {
 function clean(text: string): string {
   return straightApostrophes(text.normalize('NFC'))
     .toLowerCase()
-    .replace(/[\s.!?…]+$/u, '')
+    .replace(/[\s.,;:!?…]+$/u, '')
     .trim()
     .replace(/\s+/g, ' ');
 }
@@ -70,6 +72,7 @@ export function checkAnswer(typed: string, lemma: string): Answer {
     const wanted = ARTICLES[right.article]!;
     const given = answer.article === null ? 'unclear' : ARTICLES[answer.article]!;
     const either = wanted === 'mf' && (given === 'm' || given === 'f');
+    if (wanted === 'unclear' && (given === 'm' || given === 'f')) return 'unsure';
     if (given !== wanted && !either) return 'article';
   } else if (answer.article !== null) {
     return 'wrong'; // "le parler" is not the verb "parler"
@@ -78,28 +81,35 @@ export function checkAnswer(typed: string, lemma: string): Answer {
 }
 
 /**
- * The English example line as a hint, or null when there is none or when it holds the French
- * word itself, as "Do you want a baguette?" does. Accents don't hide it: "cafe" gives "café" away.
+ * True when an English text holds the French word, so showing it would give the answer away.
+ * Accents don't hide it ("cafe" for "café"), nor do quotes, a plural or "'s": only a letter
+ * right before or after makes it another word.
  */
-export function askedHint(exampleEnglish: string, lemma: string): string | null {
+function givesAway(english: string, lemma: string): boolean {
   const plain = (text: string): string => stripAccents(clean(text));
-  const word = plain(split(clean(lemma)).word);
-  const words = ` ${plain(exampleEnglish).split(/[^\p{L}\p{M}'-]+/u).join(' ')} `;
-  // "baguettes" gives "baguette" away too.
-  return exampleEnglish === '' || words.includes(` ${word} `) || words.includes(` ${word}s `) ? null : exampleEnglish;
+  const word = plain(split(clean(lemma)).word).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{M}])${word}s?(?![\\p{L}\\p{M}])`, 'u').test(plain(english));
+}
+
+/** The English example line as a hint, or null when there is none or it gives the answer away. */
+export function askedHint(exampleEnglish: string, lemma: string): string | null {
+  return exampleEnglish === '' || givesAway(exampleEnglish, lemma) ? null : exampleEnglish;
 }
 
 /**
- * A meaning as a question: without the notes in brackets that give the French away, such as
- * "to call (je m'appelle = my name is)". Other notes help and stay: "your (tu)".
+ * A meaning as a question, without anything that gives the French away: "coffee, café" asks
+ * "coffee", and "to call (je m'appelle = my name is)" asks "to call". Null when nothing is left,
+ * as for "croissant": such a word can only be asked the other way round.
  */
-export function askedMeaning(meaning: string, lemma: string): string {
-  const { word } = split(clean(lemma));
+export function askedMeaning(meaning: string, lemma: string): string | null {
   const asked = meaning
-    .replace(/\s*\(([^)]*)\)/g, (note, inside: string) => {
-      const words = clean(inside).split(/[^\p{L}\p{M}'-]+/u);
-      return inside.includes('=') || words.includes(word) ? '' : note;
-    })
+    .replace(/\s*\(([^)]*)\)/g, (note, inside: string) =>
+      inside.includes('=') || givesAway(inside, lemma) ? '' : note,
+    )
+    // Commas and slashes between meanings, not those inside brackets.
+    .split(/\s*[,;\/]\s*(?![^(]*\))/)
+    .filter((part) => part.trim() !== '' && !givesAway(part, lemma))
+    .join(', ')
     .trim();
-  return asked === '' ? meaning : asked;
+  return asked === '' ? null : asked;
 }
