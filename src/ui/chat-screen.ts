@@ -18,7 +18,9 @@ import {
   type Turn,
 } from '../lib/transcript.js';
 import { WORDS_KEY, addWord, hasWord, parseWordList } from '../lib/word-list.js';
+import { earnPoint } from './goal.js';
 import { listenButtons } from './listen.js';
+import { onNewDay } from './new-day.js';
 import { sendChat } from './api.js';
 import { browserSpeaker } from './browser-speaker.js';
 import { browserStore } from './browser-store.js';
@@ -308,6 +310,12 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
     else input.setSelectionRange(french.length, french.length);
   }
 
+  // "Daily goal reached!" is about yesterday once midnight passes; other messages stay.
+  let goalMessage = '';
+  const stopWatchingDay = onNewDay(() => {
+    if (goalMessage !== '' && status.textContent === goalMessage) status.textContent = '';
+  });
+
   async function submit(text: string): Promise<void> {
     if (waiting) return;
     const problem = learnerTextProblem(text);
@@ -338,7 +346,8 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
     status.classList.toggle('error', !result.ok);
     if (result.ok) {
       transcript = addReply(transcript, result.value);
-      status.textContent = '';
+      goalMessage = earnPoint() ?? '';
+      status.textContent = goalMessage;
     } else {
       transcript = before;
       input.value = text;
@@ -386,6 +395,7 @@ export function renderChat(page: HTMLElement, scene: Scene): () => void {
     generation++;
     controller?.abort();
     speaker?.stop();
+    stopWatchingDay();
     document.removeEventListener('keydown', closeOnEscape);
   };
 }

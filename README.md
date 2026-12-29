@@ -27,6 +27,7 @@ Get your French back by chatting in short role-play scenes in Paris, with correc
 - **Tap a word** for its meaning, taken from that reply's own glossary or the word list. Forms lead to their word (*voudrais* to *vouloir*), *l'addition* is two words, and nouns on the list show their gender (*une baguette*). A word in neither place says that no meaning is saved; **Show English** translates the whole line
 - **Your words**: tap a word with a known meaning and it's saved in your browser with the line it came from, on the Words page
 - **Review** your words as flashcards. Say how well you remembered, and each word comes back just before you'd forget it (spaced repetition, based on SM-2)
+- **Daily goal and streak**: 10 points a day keep your streak going. A message that gets a reply is a point, and so is a word you review and remember
 - **Listen** to any of the character's lines, or hear it **Slowly**, with the French voices built into your browser or device (free, no API)
 - **Gentle corrections** under your line: what you wrote, a better version, and why
 - **Suggested replies** to tap when you're stuck, and starter phrases for the first message
@@ -77,7 +78,7 @@ vercel dev                # http://localhost:3000
 ## Run the tests
 
 ```bash
-npm test          # 410 tests (Vitest)
+npm test          # 444 tests (Vitest)
 npm run build     # type-check, then build the site into dist/
 ```
 
@@ -110,7 +111,6 @@ Only valid requests count. If Upstash is unreachable, messages are allowed, beca
 
 ## Roadmap
 
-- **Streak and daily goal**
 - **More scenes**, and a strict mode for learners who want French only
 - **Accounts**, so progress follows you between devices
 - **Speaking:** a voice "call" in French, one day

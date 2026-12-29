@@ -32,6 +32,9 @@ export function renderAbout(page: HTMLElement): void {
           text: 'Words you tap are saved only in this browser too, with the line they came from and how your reviews went. They stay when you start a scene over; remove them on the Words page.',
         }),
         el('li', {
+          text: 'Your daily goal and streak are saved only in this browser as well. Clearing the site\u2019s data removes everything.',
+        }),
+        el('li', {
           text: '\u201cListen\u201d uses the voices of your browser or device. salut picks one that runs on your device when it can; if there are only online French voices, your browser sends the line to the company that makes them.',
         }),
         el('li', {
