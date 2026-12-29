@@ -1,4 +1,5 @@
 import { keepPunctuation } from '../lib/french.js';
+import { SUGGESTED_GRADE, askedHint, askedMeaning, checkAnswer, directionOf, type Answer } from '../lib/recall.js';
 import { dueLabel, dueWords, gradeWord, nextDue, nextInSession, sameCard, startSession, stillToReview } from '../lib/review-session.js';
 import { GRADES, review, type Grade } from '../lib/srs.js';
 import { loadJson, saveJson } from '../lib/storage.js';
@@ -13,8 +14,9 @@ import { onNewDay } from './new-day.js';
 const GRADE_LABELS: Record<Grade, string> = { again: 'Forgot', hard: 'Hard', good: 'Good', easy: 'Easy' };
 
 /**
- * Flashcards for the words due today: the French word, then its meaning and the line it came
- * from, then how well it was remembered. Every grade is saved at once, so leaving halfway loses
+ * Flashcards for the words due today. A new word is shown in French and asks for its meaning; a
+ * word remembered before asks for the French, typed. Then the answer, the line it came from, and
+ * how well it was remembered. Every grade is saved at once, so leaving halfway loses
  * nothing. Returns a function that closes the page.
  */
 export function renderReview(page: HTMLElement): () => void {
@@ -48,29 +50,20 @@ export function renderReview(page: HTMLElement): () => void {
   }
 
   function showQuestion(word: SavedWord): void {
-    progress.textContent = `${queue.length} ${queue.length === 1 ? 'word' : 'words'} left. What does it mean?`;
+    if (directionOf(word.card) === 'meaning') askMeaning(word);
+    else askFrench(word);
+  }
+
+  /** The French word is shown; the learner thinks of its meaning. */
+  function askMeaning(word: SavedWord): void {
+    setQuestion('What does it mean?');
     const listen = listenButtons(speaker, word.lemma);
     const answer = el('div', { class: 'answer' });
     const buttons = el('div', { class: 'review-buttons' });
     const reveal = el('button', { class: 'primary', text: 'Show answer', attrs: { type: 'button' } });
     reveal.addEventListener('click', () => {
-      answer.replaceChildren(
-        el('p', { text: word.meaning }),
-        ...(word.example === ''
-          ? []
-          : [
-              el(
-                'div',
-                { class: 'word-example' },
-                el('span', { text: keepPunctuation(word.example), attrs: { lang: 'fr' } }),
-                word.exampleEnglish !== '' && el('span', { class: 'word-english', text: word.exampleEnglish }),
-              ),
-            ]),
-      );
-      const grades = GRADES.map((grade) => gradeButton(word, grade));
-      buttons.replaceChildren(...grades);
-      progress.textContent = 'How well did you remember it?';
-      grades[GRADES.indexOf('good')]?.focus();
+      answer.replaceChildren(el('p', { text: word.meaning }), ...exampleOf(word));
+      showGrades(word, buttons, 'good');
     });
     buttons.append(reveal);
 
@@ -86,6 +79,93 @@ export function renderReview(page: HTMLElement): () => void {
       buttons,
     );
     reveal.focus();
+  }
+
+  /** The meaning is shown; the learner types the French. Nothing French, not even Listen, until then. */
+  function askFrench(word: SavedWord): void {
+    setQuestion('How do you say it in French?');
+    const answer = el('div', { class: 'answer' });
+    const buttons = el('div', { class: 'review-buttons' });
+    const hint = askedHint(word.exampleEnglish, word.lemma);
+    const input = el('input', {
+      class: 'recall-input',
+      attrs: {
+        type: 'text', lang: 'fr', 'aria-label': 'Your answer in French', placeholder: 'Write in French\u2026',
+        maxlength: '80', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false',
+      },
+    });
+    const form = el(
+      'form',
+      { class: 'recall' },
+      input,
+      el('button', { class: 'primary', text: 'Check', attrs: { type: 'submit' } }),
+    );
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const result = checkAnswer(input.value, word.lemma);
+      const listen = listenButtons(speaker, word.lemma);
+      form.remove();
+      answer.replaceChildren(
+        el('p', { class: `verdict ${result}`, attrs: { role: 'status' } }, ...verdict(result, input.value.trim())),
+        el('p', { class: 'recall-answer', text: word.lemma, attrs: { lang: 'fr' } }),
+      );
+      if (listen) answer.append(el('div', { class: 'turn-actions' }, listen.normal, listen.slow), listen.problem);
+      answer.append(...exampleOf(word));
+      showGrades(word, buttons, SUGGESTED_GRADE[result]);
+    });
+
+    body.replaceChildren(
+      el(
+        'div',
+        { class: 'flashcard' },
+        el('h2', { text: askedMeaning(word.meaning, word.lemma) }),
+        // The translated line shows which sense is meant ("hi" or "hello"?), without any French.
+        hint && el('p', { class: 'recall-hint', text: `As in: ${hint}` }),
+        form,
+        answer,
+      ),
+      buttons,
+    );
+    input.focus();
+  }
+
+  function setQuestion(question: string): void {
+    progress.textContent = `${queue.length} ${queue.length === 1 ? 'word' : 'words'} left. ${question}`;
+  }
+
+  function verdict(result: Answer, typed: string): (string | Node)[] {
+    switch (result) {
+      case 'right':
+        return ['Right!'];
+      case 'accents':
+        return ['Right! Mind the accents:'];
+      case 'article':
+        return ['Almost. Mind the article:'];
+      case 'wrong':
+        return ['You wrote \u201c', el('span', { text: typed, attrs: { lang: 'fr' } }), '\u201d. The word was:'];
+      case 'empty':
+        return ['The word was:'];
+    }
+  }
+
+  function exampleOf(word: SavedWord): HTMLElement[] {
+    if (word.example === '') return [];
+    return [
+      el(
+        'div',
+        { class: 'word-example' },
+        el('span', { text: keepPunctuation(word.example), attrs: { lang: 'fr' } }),
+        word.exampleEnglish !== '' && el('span', { class: 'word-english', text: word.exampleEnglish }),
+      ),
+    ];
+  }
+
+  /** The four grades, with the focus on the likely one, so Enter is enough. */
+  function showGrades(word: SavedWord, buttons: HTMLElement, likely: Grade): void {
+    const grades = GRADES.map((grade) => gradeButton(word, grade));
+    buttons.replaceChildren(...grades);
+    progress.textContent = 'How well did you remember it?';
+    grades[GRADES.indexOf(likely)]?.focus();
   }
 
   function gradeButton(word: SavedWord, grade: Grade): HTMLButtonElement {
