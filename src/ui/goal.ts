@@ -47,7 +47,7 @@ export function createGoal(): HTMLElement {
       el('span', { class: 'goal-long', text: streakLabel(today.streak) }),
     );
     count.textContent = today.reached ? 'Goal done \u2713' : `${today.points}/${DAILY_GOAL} today`;
-    bar.value = Math.min(today.points, DAILY_GOAL);
+    bar.value = today.reached ? DAILY_GOAL : Math.min(today.points, DAILY_GOAL);
     goal.classList.toggle('reached', today.reached);
     goal.title = `A message you send or a word you review is 1 point. ${DAILY_GOAL} points a day keep the streak.`;
   }

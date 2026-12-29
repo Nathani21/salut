@@ -7,8 +7,8 @@ export const REPO_URL = 'https://github.com/Nathani21/salut';
 /**
  * The app frame: a sidebar with the wordmark and the sections (a bar along the top on
  * phones), and the page area that each screen renders into, which this returns. `focus`
- * (the chat) hides the top bar on phones, where the chat has its own header. `goal` is today's
- * goal and streak, kept from page to page.
+ * (the chat) leaves only the goal of that bar on phones, where the chat has its own header.
+ * `goal` is today's goal and streak, kept from page to page.
  */
 export function renderShell(root: HTMLElement, active: Section, focus: boolean, goal: HTMLElement): HTMLElement {
   const link = (section: Section, href: string, label: string) =>

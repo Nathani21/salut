@@ -186,7 +186,7 @@ input {
   min-width: 0;
 }
 
-/* Phones: the sidebar becomes a bar along the top; the chat hides it and uses its own header. */
+/* Phones: the sidebar becomes a bar along the top. */
 @media (width < 48rem) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
@@ -245,16 +245,86 @@ input {
     white-space: nowrap;
   }
 
-  .sidebar-foot,
-  .shell.focus .sidebar {
+  .sidebar-foot {
     display: none;
+  }
+
+  /* In a chat, only the goal is left of the bar: one thin line above the chat's own header. */
+  .shell.focus .sidebar {
+    position: sticky;
+    z-index: 2;
+    height: 1.75rem;
+    padding-block: 0;
+    background: var(--paper);
+  }
+
+  .shell.focus .sidebar > :not(.goal) {
+    display: none;
+  }
+
+  .shell.focus .chat {
+    min-height: calc(100dvh - 1.75rem);
+  }
+
+  .shell.focus .chat-head {
+    top: 1.75rem;
+  }
+
+  .shell.focus .goal {
+    flex: 1 0 100%;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    justify-items: start;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .shell.focus .goal progress {
+    width: 100%;
+  }
+
+  .shell.focus .goal .goal-short {
+    display: none;
+  }
+
+  .shell.focus .goal .goal-long,
+  .shell.focus .goal .goal-count {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
   }
 }
 
-/* The smallest phones have no room for it next to the sections. */
+/* The smallest phones have no room for it next to the sections, so it gets its own line. */
 @media (width < 22rem) {
-  .goal {
+  .sidebar {
+    flex-wrap: wrap;
+  }
+
+  .shell .goal {
+    flex: 1 0 100%;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    justify-items: start;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .shell .goal progress {
+    width: 100%;
+  }
+
+  .shell .goal .goal-short {
     display: none;
+  }
+
+  .shell .goal .goal-long,
+  .shell .goal .goal-count {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
   }
 }
 
@@ -523,6 +593,7 @@ input {
   min-width: 0;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the screen */
   grid-template-rows: auto auto 1fr auto;
 }
 
@@ -973,5 +1044,20 @@ input {
 
   .scene-card:hover {
     transform: none;
+  }
+}
+
+/* On small phones the scene title gets its own line, clear of the buttons. */
+@media (width < 24rem) {
+  .chat-head {
+    row-gap: 0.3rem;
+  }
+
+  .chat-title {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  .notes-toggle {
+    grid-column: 3;
   }
 }

@@ -170,7 +170,10 @@ export function renderReview(page: HTMLElement): () => void {
   const refreshEnd = () => {
     if (ended) keepFocus(page, showEnd);
   };
-  const stopWatchingDay = onNewDay(refreshEnd);
+  const stopWatchingDay = onNewDay(() => {
+    goalNote.textContent = ''; // it was about yesterday
+    refreshEnd();
+  });
   const stopWatchingStore = onStoreChange(WORDS_KEY, refreshEnd);
 
   return () => {

@@ -36,20 +36,24 @@ export function dayNumber(now: number): number {
 
 /**
  * The progress as it stands today: yesterday's points are cleared and a broken streak ends.
- * Flying west can put the saved day one ahead of today; that day simply goes on. A day further
- * ahead means the clock was wrong when it was saved, so it starts afresh.
+ * Flying west can put the saved day one ahead of today. If today's goal was already reached, today
+ * is finished and the few points of the day ahead are dropped, so today can't count twice;
+ * otherwise the day ahead simply goes on. A day further ahead means the clock was wrong when it
+ * was saved, so it starts afresh.
  */
 function onToday(progress: Progress, now: number): Progress {
   const today = dayNumber(now);
-  if (progress.day === today || progress.day === today + 1) return progress;
   const { lastGoalDay } = progress;
+  if (progress.day === today + 1 && lastGoalDay === today) return { ...progress, day: today, points: DAILY_GOAL };
+  if (progress.day === today || progress.day === today + 1) return progress;
   const alive = progress.day < today && lastGoalDay === today - 1;
   return { day: today, points: 0, streak: alive ? progress.streak : 0, lastGoalDay: alive ? lastGoalDay : null };
 }
 
 export function todayProgress(progress: Progress, now: number): TodayProgress {
-  const { points, streak } = onToday(progress, now);
-  return { points, reached: points >= DAILY_GOAL, streak };
+  const { day, points, streak, lastGoalDay } = onToday(progress, now);
+  // From the day that counted, not from the points, so a day stays done if DAILY_GOAL ever changes.
+  return { points, reached: lastGoalDay === day, streak };
 }
 
 /** The progress with one more point. Reaching the goal adds the day to the streak, once. */
