@@ -29,14 +29,27 @@ const MAX_EXAMPLE = 1000;
 /** The storage key for the word list. */
 export const WORDS_KEY = 'salut:words';
 
+/** "addition" for "l'addition", which hides the gender; null for any other word. */
+function elidedNoun(lemma: string): string | null {
+  return /^l'\s*(\p{L}.*)$/u.exec(wordKey(lemma))?.[1] ?? null;
+}
+
+/** "addition" for "une addition", which shows the gender; null for any other word. */
+function genderedNoun(lemma: string): string | null {
+  return /^(?:un\/une|une|un)\s+(.+)$/u.exec(wordKey(lemma))?.[1] ?? null;
+}
+
+/** "l'addition" is there when "une addition" is. The other way round, `addWord` adds the gender. */
 export function hasWord(list: WordList, lemma: string): boolean {
   const key = wordKey(lemma);
-  return list.some((word) => wordKey(word.lemma) === key);
+  const noun = elidedNoun(lemma);
+  return list.some((word) => wordKey(word.lemma) === key || (noun !== null && genderedNoun(word.lemma) === noun));
 }
 
 /**
  * The list with this word at the end, ready for its first review. The same list comes back if
  * the word is already there (its progress is kept), the list is full, or a field is empty or too long.
+ * "une addition" for a saved "l'addition" is the same word: that card gets the gender and keeps its progress.
  */
 export function addWord(
   list: WordList,
@@ -44,7 +57,12 @@ export function addWord(
   now: number,
 ): WordList {
   const added = parseWord({ ...word, addedAt: now, card: newCard(now) });
-  if (!added || hasWord(list, added.lemma) || list.length >= MAX_SAVED_WORDS) return list;
+  if (!added || hasWord(list, added.lemma)) return list;
+  const noun = genderedNoun(added.lemma);
+  if (noun !== null && list.some((saved) => elidedNoun(saved.lemma) === noun)) {
+    return list.map((saved) => (elidedNoun(saved.lemma) === noun ? { ...saved, lemma: added.lemma } : saved));
+  }
+  if (list.length >= MAX_SAVED_WORDS) return list;
   return [...list, added];
 }
 

@@ -72,8 +72,9 @@ export function checkAnswer(typed: string, lemma: string): Answer {
     const wanted = ARTICLES[right.article]!;
     const given = answer.article === null ? 'unclear' : ARTICLES[answer.article]!;
     const either = wanted === 'mf' && (given === 'm' || given === 'f');
-    if (wanted === 'unclear' && (given === 'm' || given === 'f')) return 'unsure';
-    if (given !== wanted && !either) return 'article';
+    const unsure = wanted === 'unclear' && (given === 'm' || given === 'f');
+    if (given !== wanted && !either && !unsure) return 'article';
+    if (unsure && answer.word === right.word) return 'unsure'; // an accent slip is worth more to mention
   } else if (answer.article !== null) {
     return 'wrong'; // "le parler" is not the verb "parler"
   }
@@ -111,5 +112,6 @@ export function askedMeaning(meaning: string, lemma: string): string | null {
     .filter((part) => part.trim() !== '' && !givesAway(part, lemma))
     .join(', ')
     .trim();
-  return asked === '' ? null : asked;
+  // Checked again as a whole: a French phrase with a comma is never inside one part.
+  return asked === '' || givesAway(asked, lemma) ? null : asked;
 }
