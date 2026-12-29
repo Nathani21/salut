@@ -115,7 +115,9 @@ describe('askedMeaning', () => {
 
   it('leaves only the words that are the same in English without a question', () => {
     const none = WORDS.filter((word) => askedMeaning(word.meanings.join(', '), headword(word)) === null);
-    expect(none.map((word) => word.lemma)).toEqual(['croissant', 'baguette', 'euro', 'station', 'hôtel']);
+    expect(none.map((word) => word.lemma)).toEqual([
+      'croissant', 'baguette', 'euro', 'fruit', 'kilo', 'restaurant', 'table', 'dessert', 'station', 'hôtel', 'six',
+    ]);
   });
 
   it('never shows the French word, for any word of the list', () => {

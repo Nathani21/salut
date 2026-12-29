@@ -53,6 +53,9 @@ export const WORDS: readonly Word[] = [
   { id: 'dans', lemma: 'dans', pos: 'preposition', meanings: ['in', 'inside'] },
   { id: 'avec', lemma: 'avec', pos: 'preposition', meanings: ['with'] },
   { id: 'pour', lemma: 'pour', pos: 'preposition', meanings: ['for', 'in order to'] },
+  { id: 'sans', lemma: 'sans', pos: 'preposition', meanings: ['without'] },
+  { id: 'comme', lemma: 'comme', pos: 'conjunction', meanings: ['like', 'as'] },
+  { id: 'tout', lemma: 'tout', pos: 'pronoun', forms: ['toute', 'tous', 'toutes'], meanings: ['all', 'everything'] },
   { id: 'ne', lemma: 'ne', pos: 'adverb', forms: ["n'"], meanings: ['not (with pas)'] },
   { id: 'pas', lemma: 'pas', pos: 'adverb', meanings: ['not'] },
 
@@ -67,6 +70,7 @@ export const WORDS: readonly Word[] = [
   { id: 'demain', lemma: 'demain', pos: 'adverb', meanings: ['tomorrow'] },
   { id: 'bien', lemma: 'bien', pos: 'adverb', meanings: ['well', 'good'] },
   { id: 'tres', lemma: 'très', pos: 'adverb', meanings: ['very'] },
+  { id: 'peu', lemma: 'peu', pos: 'adverb', meanings: ['little', 'not much (un peu = a little)'] },
   { id: 'aussi', lemma: 'aussi', pos: 'adverb', meanings: ['also', 'too'] },
   { id: 'voici', lemma: 'voici', pos: 'adverb', meanings: ['here is', 'here are'] },
 
@@ -90,6 +94,11 @@ export const WORDS: readonly Word[] = [
   { id: 'comprendre', lemma: 'comprendre', pos: 'verb', present: ['comprends', 'comprends', 'comprend', 'comprenons', 'comprenez', 'comprennent'], meanings: ['to understand'] },
   { id: 'changer', lemma: 'changer', pos: 'verb', present: ['change', 'changes', 'change', 'changeons', 'changez', 'changent'], meanings: ['to change'] },
   { id: 'plaire', lemma: 'plaire', pos: 'verb', present: ['plais', 'plais', 'plaît', 'plaisons', 'plaisez', 'plaisent'], meanings: ['to please (s\'il vous plaît = please)'] },
+  { id: 'manger', lemma: 'manger', pos: 'verb', present: ['mange', 'manges', 'mange', 'mangeons', 'mangez', 'mangent'], meanings: ['to eat'] },
+  { id: 'boire', lemma: 'boire', pos: 'verb', present: ['bois', 'bois', 'boit', 'buvons', 'buvez', 'boivent'], meanings: ['to drink'] },
+  { id: 'gouter', lemma: 'goûter', pos: 'verb', present: ['goûte', 'goûtes', 'goûte', 'goûtons', 'goûtez', 'goûtent'], meanings: ['to taste', 'to try (food)'] },
+  { id: 'aimer', lemma: 'aimer', pos: 'verb', present: ['aime', 'aimes', 'aime', 'aimons', 'aimez', 'aiment'], meanings: ['to like', 'to love'] },
+  { id: 'donner', lemma: 'donner', pos: 'verb', present: ['donne', 'donnes', 'donne', 'donnons', 'donnez', 'donnent'], meanings: ['to give'] },
 
   // Café and bakery
   { id: 'cafe', lemma: 'café', pos: 'noun', gender: 'm', meanings: ['coffee', 'café'] },
@@ -103,6 +112,26 @@ export const WORDS: readonly Word[] = [
   { id: 'addition', lemma: 'addition', pos: 'noun', gender: 'f', meanings: ['bill (in a café)'] },
   { id: 'carte', lemma: 'carte', pos: 'noun', gender: 'f', meanings: ['card', 'menu', 'map'] },
   { id: 'euro', lemma: 'euro', pos: 'noun', gender: 'm', meanings: ['euro'] },
+
+  // Market and restaurant
+  { id: 'marche', lemma: 'marché', pos: 'noun', gender: 'm', meanings: ['market'] },
+  { id: 'fruit', lemma: 'fruit', pos: 'noun', gender: 'm', meanings: ['fruit'] },
+  { id: 'legume', lemma: 'légume', pos: 'noun', gender: 'm', meanings: ['vegetable'] },
+  { id: 'pomme', lemma: 'pomme', pos: 'noun', gender: 'f', meanings: ['apple'] },
+  { id: 'tomate', lemma: 'tomate', pos: 'noun', gender: 'f', meanings: ['tomato'] },
+  { id: 'fraise', lemma: 'fraise', pos: 'noun', gender: 'f', meanings: ['strawberry'] },
+  { id: 'kilo', lemma: 'kilo', pos: 'noun', gender: 'm', meanings: ['kilo'] },
+  { id: 'fromage', lemma: 'fromage', pos: 'noun', gender: 'm', meanings: ['cheese'] },
+  { id: 'viande', lemma: 'viande', pos: 'noun', gender: 'f', meanings: ['meat'] },
+  { id: 'poulet', lemma: 'poulet', pos: 'noun', gender: 'm', meanings: ['chicken'] },
+  { id: 'poisson', lemma: 'poisson', pos: 'noun', gender: 'm', meanings: ['fish'] },
+  { id: 'salade', lemma: 'salade', pos: 'noun', gender: 'f', meanings: ['salad', 'lettuce'] },
+  { id: 'restaurant', lemma: 'restaurant', pos: 'noun', gender: 'm', meanings: ['restaurant'] },
+  { id: 'table', lemma: 'table', pos: 'noun', gender: 'f', meanings: ['table'] },
+  { id: 'personne', lemma: 'personne', pos: 'noun', gender: 'f', meanings: ['person'] },
+  { id: 'entree', lemma: 'entrée', pos: 'noun', gender: 'f', meanings: ['starter', 'entrance'] },
+  { id: 'plat', lemma: 'plat', pos: 'noun', gender: 'm', meanings: ['dish', 'main course'] },
+  { id: 'dessert', lemma: 'dessert', pos: 'noun', gender: 'm', meanings: ['dessert'] },
 
   // Travel
   { id: 'metro', lemma: 'métro', pos: 'noun', gender: 'm', meanings: ['metro', 'underground'] },
@@ -130,11 +159,18 @@ export const WORDS: readonly Word[] = [
   { id: 'petit', lemma: 'petit', pos: 'adjective', feminine: 'petite', meanings: ['small', 'little'] },
   { id: 'grand', lemma: 'grand', pos: 'adjective', feminine: 'grande', meanings: ['big', 'tall'] },
   { id: 'chaud', lemma: 'chaud', pos: 'adjective', feminine: 'chaude', meanings: ['hot', 'warm'] },
+  { id: 'frais', lemma: 'frais', pos: 'adjective', feminine: 'fraîche', meanings: ['fresh', 'cool'] },
+  { id: 'mur', lemma: 'mûr', pos: 'adjective', feminine: 'mûre', meanings: ['ripe'] },
 
   // Numbers
   { id: 'deux', lemma: 'deux', pos: 'number', meanings: ['two'] },
   { id: 'trois', lemma: 'trois', pos: 'number', meanings: ['three'] },
   { id: 'quatre', lemma: 'quatre', pos: 'number', meanings: ['four'] },
   { id: 'cinq', lemma: 'cinq', pos: 'number', meanings: ['five'] },
+  { id: 'six', lemma: 'six', pos: 'number', meanings: ['six'] },
+  { id: 'sept', lemma: 'sept', pos: 'number', meanings: ['seven'] },
+  { id: 'huit', lemma: 'huit', pos: 'number', meanings: ['eight'] },
+  { id: 'neuf', lemma: 'neuf', pos: 'number', meanings: ['nine'] },
   { id: 'dix', lemma: 'dix', pos: 'number', meanings: ['ten'] },
+  { id: 'vingt', lemma: 'vingt', pos: 'number', meanings: ['twenty'] },
 ];
