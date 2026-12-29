@@ -72,6 +72,13 @@ describe("a noun saved with l'", () => {
     expect(list[0]?.lemma).toBe('une addition');
   });
 
+  it('renames only the best known of two spellings, so a reload keeps both cards', () => {
+    const spaced = { ...elided, lemma: "l' addition", card: { ...card, reps: 8 } };
+    const list = addWord([elided, spaced], gendered, NOW);
+    expect(list).toEqual([elided, { ...spaced, lemma: 'une addition' }]);
+    expect(parseWordList(JSON.parse(JSON.stringify(list)))).toEqual(list);
+  });
+
   it('is not saved again when the noun is there with its gender', () => {
     const list = [saved(gendered)];
     expect(hasWord(list, "l'addition")).toBe(true);

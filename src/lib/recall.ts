@@ -13,6 +13,7 @@ import type { CardState, Grade } from './srs.js';
  */
 export type Direction = 'meaning' | 'french';
 
+/** The direction to ask a card in now: its meaning while it is new or forgotten, else its French. */
 export function directionOf(card: CardState): Direction {
   return card.reps === 0 ? 'meaning' : 'french';
 }
@@ -62,6 +63,7 @@ function clean(text: string): string {
     .replace(/\s+/g, ' ');
 }
 
+/** Compares what was typed with the saved French ("une baguette", "l'eau", "vouloir"); see `Answer` for the results. */
 export function checkAnswer(typed: string, lemma: string): Answer {
   const answer = split(clean(typed));
   const right = split(clean(lemma));

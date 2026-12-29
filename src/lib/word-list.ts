@@ -59,8 +59,11 @@ export function addWord(
   const added = parseWord({ ...word, addedAt: now, card: newCard(now) });
   if (!added || hasWord(list, added.lemma)) return list;
   const noun = genderedNoun(added.lemma);
-  if (noun !== null && list.some((saved) => elidedNoun(saved.lemma) === noun)) {
-    return list.map((saved) => (elidedNoun(saved.lemma) === noun ? { ...saved, lemma: added.lemma } : saved));
+  if (noun !== null) {
+    // Two can match ("l'addition" and "l' addition"). Only the best known one is renamed: two equal
+    // lemmas would lose a card on the next load.
+    const [best] = list.filter((saved) => elidedNoun(saved.lemma) === noun).sort((a, b) => b.card.reps - a.card.reps);
+    if (best) return list.map((saved) => (saved === best ? { ...saved, lemma: added.lemma } : saved));
   }
   if (list.length >= MAX_SAVED_WORDS) return list;
   return [...list, added];
