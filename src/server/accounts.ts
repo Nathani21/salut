@@ -1,7 +1,10 @@
 /** What sign-in needs from the database. The real one is in `neon-accounts.ts`; tests use a fake. */
 export interface AccountStore {
-  /** Creates the account on its first sign-in, and a session for it. */
-  startSession(googleSub: string, tokenHash: string, expiresAt: Date): Promise<void>;
+  /**
+   * Creates the account on its first sign-in, and a session for it that takes the place of
+   * `previousHash`, the session this browser had. All or nothing: if it fails, the old one still works.
+   */
+  startSession(googleSub: string, tokenHash: string, expiresAt: Date, previousHash: string | null): Promise<void>;
   /** The account a session belongs to, or null when the session is unknown or has expired. */
   findUser(tokenHash: string): Promise<string | null>;
   endSession(tokenHash: string): Promise<void>;

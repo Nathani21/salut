@@ -9,16 +9,16 @@ import type { AccountStore } from './accounts.js';
 export function neonAccounts(databaseUrl: string): AccountStore {
   const sql = neon(databaseUrl);
   return {
-    async startSession(googleSub, tokenHash, expiresAt) {
-      // One statement, so an account is never left without its session. The update changes
+    async startSession(googleSub, tokenHash, expiresAt, previousHash) {
+      // One statement, so all of it happens or none of it. The update changes
       // nothing: it makes Postgres return the id of an account that already exists.
       await sql`
         with account as (
           insert into users (google_sub) values (${googleSub})
           on conflict (google_sub) do update set google_sub = excluded.google_sub
           returning id
-        ), expired as (
-          delete from sessions where expires_at <= now()
+        ), ended as (
+          delete from sessions where expires_at <= now() or token_hash = ${previousHash}::text
         )
         insert into sessions (token_hash, user_id, expires_at)
         select ${tokenHash}, id, ${expiresAt.toISOString()}::timestamptz from account`;

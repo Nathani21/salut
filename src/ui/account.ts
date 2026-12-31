@@ -25,11 +25,15 @@ export function createAccount(): HTMLElement | null {
   }
 
   async function signOut(button: HTMLButtonElement): Promise<void> {
+    const screen = location.hash;
     button.disabled = true;
     note.textContent = '';
     if ((await ask('/api/auth/signout', 'POST')) === false) {
+      const focused = document.activeElement;
       render(false);
-      action.querySelector('a')?.focus(); // the button that had the focus is gone
+      // The button is gone, so its focus goes to the link, unless the learner has moved on meanwhile.
+      const stayed = location.hash === screen && (focused === button || focused === document.body);
+      if (stayed) action.querySelector('a')?.focus();
     } else {
       button.disabled = false;
       note.textContent = 'Could not sign you out. Try again.';

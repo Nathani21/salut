@@ -60,8 +60,8 @@ export async function finishSignIn(request: Request, deps: AuthDeps): Promise<Re
   const token = randomToken(); // always a new one, so nobody can plant a session they already know
   try {
     const previous = await sessionHash(cookies, config);
-    if (previous) await accounts.endSession(previous);
-    await accounts.startSession(googleSub.value, await hashToken(token), new Date(now() + SESSION_SECONDS * 1000));
+    const expiresAt = new Date(now() + SESSION_SECONDS * 1000);
+    await accounts.startSession(googleSub.value, await hashToken(token), expiresAt, previous);
   } catch (error) {
     return failed(databaseProblem(error));
   }

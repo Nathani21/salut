@@ -18,7 +18,8 @@ function world(change: Partial<AccountStore> = {}): World {
   const sessions: World['sessions'] = new Map();
   const google = { sub: '1234', calls: 0, nonce: '', status: 200 };
   const accounts: AccountStore = {
-    async startSession(user, hash, expiresAt) {
+    async startSession(user, hash, expiresAt, previousHash) {
+      if (previousHash !== null) sessions.delete(previousHash);
       sessions.set(hash, { user, expiresAt });
     },
     findUser: async (hash) => sessions.get(hash)?.user ?? null,
@@ -111,6 +112,21 @@ describe('signing in', () => {
 });
 
 describe('a sign-in that goes wrong', () => {
+  it('leaves the session this browser had, when the new one cannot be saved', async () => {
+    const w = world();
+    const first = await signIn(w);
+    const setup = w.deps.setup!;
+    const broken: AuthDeps = {
+      ...w.deps,
+      setup: { ...setup, accounts: { ...setup.accounts, startSession: () => Promise.reject(new Error('shh')) } },
+    };
+    const { state, cookie } = await start(w);
+    const response = await finishSignIn(get(`/api/auth/callback?state=${state}&code=c`, `${cookie}; ${first}`), broken);
+    expect(response.headers.get('location')).toBe(`${SITE}/?signin=failed`);
+    expect(sent(response, '__Host-salut_session')).toBeNull();
+    expect(await signedIn(w, first)).toEqual({ ok: true, signedIn: true });
+  });
+
   async function fails(w: World, path: string, cookie: string, result = 'failed') {
     const response = await finishSignIn(get(path, cookie), w.deps);
     expect(response.status).toBe(303);

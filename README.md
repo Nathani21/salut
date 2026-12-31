@@ -72,14 +72,14 @@ vercel dev                # http://localhost:3000
 ```
 
 - Rate limiting needs an [Upstash Redis](https://upstash.com) database: put its REST URL and token in `.env`. Without one, set `RATE_LIMIT=off` in `.env` for local development only; the server refuses to chat when limits aren't set up and aren't explicitly off.
-- Sign-in is optional and not open yet: the link only shows on `localhost`. It needs a [Neon](https://neon.com) database with `db/001-accounts.sql` run on it, and a Google OAuth client; `.env.example` lists the settings.
+- Sign-in is optional and not open yet: the link only shows on `localhost`. It needs a [Neon](https://neon.com) database with `db/001-accounts.sql` run on it, and a Google OAuth client (type: Web application) with exactly `http://localhost:3000/api/auth/callback` under **Authorized redirect URIs**. `.env.example` lists the settings.
 - `vercel dev` asks you to log in and link a project the first time.
 - On Windows, turn on Developer Mode (Settings → System → Advanced → For developers), because `vercel dev` creates symlinks.
 
 ## Run the tests
 
 ```bash
-npm test          # 623 tests (Vitest)
+npm test          # 624 tests (Vitest)
 npm run build     # type-check, then build the site into dist/
 ```
 
