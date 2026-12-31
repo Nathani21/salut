@@ -1,3 +1,4 @@
+import { wordKey } from './gloss.js';
 import { parseProgress, type Progress } from './progress.js';
 import { err, ok, type Result } from './result.js';
 import { parseWordList, type SavedWord, type WordList } from './word-list.js';
@@ -21,7 +22,8 @@ export interface RemovedWord {
 }
 
 export const MAX_REMOVED = 1000;
-const MAX_KEY = 80;
+/** Longer than a word can be: a few capitals become two characters in lowercase. */
+const MAX_KEY = 240;
 
 /**
  * A save from outside, all or nothing. Reading this browser's own storage drops a broken word and
@@ -48,7 +50,8 @@ function parseRemoved(data: unknown): RemovedWord[] | null {
   for (const item of data) {
     if (!isObject(item)) return null;
     const { key, at } = item;
-    if (typeof key !== 'string' || key === '' || key.length > MAX_KEY || seen.has(key)) return null;
+    if (typeof key !== 'string' || key === '' || key.length > MAX_KEY) return null;
+    if (key !== wordKey(key) || seen.has(key)) return null; // any other form would never match its word
     if (typeof at !== 'number' || !Number.isFinite(at) || at < 0) return null;
     seen.add(key);
     removed.push({ key, at });

@@ -116,6 +116,22 @@ describe('handleSave', () => {
     expect(rows.size).toBe(0);
   });
 
+  it('has room for a full list with every text at its longest', async () => {
+    const french = (length: number) => '\u00e9t\u00e9 '.repeat(length).slice(0, length);
+    const card = { reps: 12, interval: 365, ease: 2.36, lapses: 10, due: 1_798_735_272_761 };
+    const words = Array.from({ length: 1000 }, (_, i) => ({
+      lemma: `${i} ${french(75)}`,
+      meaning: 'm'.repeat(300),
+      example: french(1000),
+      exampleEnglish: 'e'.repeat(1000),
+      addedAt: 1_798_735_272_761,
+      card,
+    }));
+    const removed = Array.from({ length: 1000 }, (_, i) => ({ key: `${i} ${french(75)}`, at: 1_798_735_272_761 }));
+    const { deps } = await world();
+    expect(await ask(put(NATHAN, { version: 0, save: { ...save(1), words, removed } }), deps)).toEqual([200, { ok: true, version: 1 }]);
+  });
+
   it('answers 405 to other methods, and 503 when accounts are not set up', async () => {
     const { deps } = await world();
     const response = await handleSave(new Request(`${SITE}/api/save`, { method: 'DELETE' }), deps);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { wordKey } from './gloss.js';
 import { MAX_REMOVED, parseSave, type Save } from './save.js';
 import { MAX_SAVED_WORDS } from './word-list.js';
 
@@ -36,6 +37,10 @@ describe('parseSave', () => {
     expect(parseSave({ ...SAVE, removed: [...removed, { key: 'un de trop', at: 1 }] }).ok).toBe(false);
   });
 
+  it.each(['L\u2019\u0153uf', 'J\u030c', '\u0130'.repeat(80)])('accepts the key of "%s"', (lemma) => {
+    expect(parseSave({ ...SAVE, removed: [{ key: wordKey(lemma), at: 1 }] }).ok).toBe(true);
+  });
+
   it.each<[string, unknown]>([
     ['nothing', null],
     ['a list', []],
@@ -50,7 +55,9 @@ describe('parseSave', () => {
     ['a removed word without a time', { ...SAVE, removed: [{ key: 'un thé' }] }],
     ['an empty removed word', { ...SAVE, removed: [{ key: '', at: 1 }] }],
     ['a removed word twice', { ...SAVE, removed: [{ key: 'a', at: 1 }, { key: 'a', at: 2 }] }],
-    ['a huge removed word', { ...SAVE, removed: [{ key: 'a'.repeat(81), at: 1 }] }],
+    ['a removed word that is not a key', { ...SAVE, removed: [{ key: 'Un pain', at: 1 }] }],
+    ['a removed word with a curly apostrophe', { ...SAVE, removed: [{ key: 'l\u2019eau', at: 1 }] }],
+    ['a huge removed word', { ...SAVE, removed: [{ key: 'a'.repeat(241), at: 1 }] }],
   ])('refuses %s', (_, data) => {
     expect(parseSave(data).ok).toBe(false);
   });

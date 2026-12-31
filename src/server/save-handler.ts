@@ -11,8 +11,8 @@ export interface SaveDeps {
   setup: { config: AuthConfig; accounts: AccountStore; saves: SaveStore } | null;
 }
 
-/** Room for a full word list with long examples. */
-export const MAX_SAVE_BYTES = 2_000_000;
+/** Room for a full word list with every text at its longest, in French. Vercel itself stops at 4.5 MB. */
+export const MAX_SAVE_BYTES = 4_000_000;
 
 /**
  * /api/save, for the signed-in account and no other: the request can't name an account.

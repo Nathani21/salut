@@ -36,9 +36,10 @@ export function tokenize(line: string): Token[] {
   return tokens;
 }
 
-/** How words are compared: lowercase, straight apostrophes. Accents count: "ou" (or) is not "où" (where). */
+/** How words are compared: lowercase, straight apostrophes. Accents count: "ou" (or) is not "où" (where).
+ * A key is its own key: lowercasing can undo NFC, so that comes last. */
 export function wordKey(word: string): string {
-  return straightApostrophes(word.normalize('NFC')).toLowerCase();
+  return straightApostrophes(word.normalize('NFC')).toLowerCase().normalize('NFC');
 }
 
 /**

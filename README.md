@@ -79,7 +79,7 @@ vercel dev                # http://localhost:3000
 ## Run the tests
 
 ```bash
-npm test          # 658 tests (Vitest)
+npm test          # 664 tests (Vitest)
 npm run build     # type-check, then build the site into dist/
 ```
 
