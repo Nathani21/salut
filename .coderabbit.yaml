@@ -76,6 +76,14 @@ reviews:
         Server code for the Vercel function. The API key must only travel in a request header
         and never be logged or returned; never log user message text; reject bad requests
         before calling Gemini; relative imports must end in .js.
+    - path: "src/server/{auth-handler,google-sign-in,cookies,accounts,neon-accounts}.ts"
+      instructions: >-
+        Sign-in. Session tokens are stored only as hashes. Secrets, codes, tokens and Google account
+        numbers must never be logged or returned. State, nonce, PKCE and the origin check must stay.
+        SQL values must be parameters.
+    - path: "db/**"
+      instructions: >-
+        Postgres scripts, run by hand in Neon. They must be safe to run twice and never drop data.
     - path: "api/**"
       instructions: >-
         Vercel function entry points. Keep them thin: logic lives in src/server and is tested there.

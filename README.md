@@ -72,13 +72,14 @@ vercel dev                # http://localhost:3000
 ```
 
 - Rate limiting needs an [Upstash Redis](https://upstash.com) database: put its REST URL and token in `.env`. Without one, set `RATE_LIMIT=off` in `.env` for local development only; the server refuses to chat when limits aren't set up and aren't explicitly off.
+- Sign-in is optional and not open yet: the link only shows on `localhost`. It needs a [Neon](https://neon.com) database with `db/001-accounts.sql` run on it, and a Google OAuth client (type: Web application) with exactly `http://localhost:3000/api/auth/callback` under **Authorized redirect URIs**. `.env.example` lists the settings.
 - `vercel dev` asks you to log in and link a project the first time.
 - On Windows, turn on Developer Mode (Settings → System → Advanced → For developers), because `vercel dev` creates symlinks.
 
 ## Run the tests
 
 ```bash
-npm test          # 534 tests (Vitest)
+npm test          # 624 tests (Vitest)
 npm run build     # type-check, then build the site into dist/
 ```
 
@@ -93,9 +94,10 @@ browser ──POST /api/chat──▶ Vercel function ──▶ Gemini API
 ```
 
 - **Frontend** (`src/ui/`, `src/lib/`): Vite and TypeScript with no framework. Pure logic lives in `src/lib/` and is unit-tested; text is only ever set with `textContent`. Each request sends the scene and the last messages, since the server keeps no state.
-- **Backend** (`api/chat.ts` → `src/server/`): one Vercel Function. It checks the method, the media type, the size (32 KB, read as a stream) and the shape of the request before spending a Gemini call. Then it applies the rate limits, calls Gemini with the scene's instructions and a JSON schema, and checks the answer again. Gemini errors become friendly messages, and the key never reaches the browser.
+- **Backend** (`api/chat.ts` → `src/server/`): a Vercel Function. It checks the method, the media type, the size (32 KB, read as a stream) and the shape of the request before spending a Gemini call. Then it applies the rate limits, calls Gemini with the scene's instructions and a JSON schema, and checks the answer again. Gemini errors become friendly messages, and the key never reaches the browser.
 - **Model:** `gemini-3.1-flash-lite` by default (set `GEMINI_MODEL` to change it).
-- **Security headers** (`vercel.json`): a strict Content-Security-Policy (only the site's own files, requests only to `/api/chat`, no framing), plus `nosniff`, `Referrer-Policy: no-referrer`, a `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
+- **Sign-in** (`api/auth/` → `src/server/auth-handler.ts`, not open yet): Google's authorization code flow with PKCE, asking only for `openid`, so no name or email. The browser gets a random session token in an `HttpOnly` cookie; the database keeps only its hash.
+- **Security headers** (`vercel.json`): a strict Content-Security-Policy (only the site's own files, requests only to its own `api/`, no framing), plus `nosniff`, `Referrer-Policy: no-referrer`, a `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
 
 ### Limits
 
@@ -112,7 +114,7 @@ Only valid requests count. If Upstash is unreachable, messages are allowed, beca
 ## Roadmap
 
 - **More scenes**, and a strict mode for learners who want French only
-- **Accounts**, so progress follows you between devices
+- **Accounts** (sign-in is being built), so progress follows you between devices
 - **Speaking:** a voice "call" in French, one day
 
 ## Credits

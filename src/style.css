@@ -74,6 +74,7 @@ input {
   gap: 1.75rem;
   padding: 1.75rem 1rem;
   border-right: 1px solid var(--line);
+  overflow-y: auto; /* in a short window, the end of the sidebar can still be reached */
 }
 
 .brand {
@@ -175,6 +176,44 @@ input {
   background: var(--good);
 }
 
+.account {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.account > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.account-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.account-action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.account-note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.account-note:empty {
+  display: none;
+}
+
 .sidebar-foot {
   margin-top: auto;
   padding: 0 0.75rem;
@@ -196,6 +235,7 @@ input {
   .sidebar {
     position: static;
     height: auto;
+    overflow: visible;
     flex-direction: row;
     align-items: center;
     gap: 0.6rem;
@@ -245,6 +285,8 @@ input {
     white-space: nowrap;
   }
 
+  /* The account has no room here yet; it gets a place on phones before it opens to everyone. */
+  .account,
   .sidebar-foot {
     display: none;
   }
