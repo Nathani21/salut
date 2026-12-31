@@ -1,5 +1,6 @@
 import { findScene } from '../data/scenes.js';
 import { parseRoute } from '../lib/routes.js';
+import { createAccount } from './account.js';
 import { renderAbout } from './about.js';
 import { renderChat } from './chat-screen.js';
 import { createGoal } from './goal.js';
@@ -12,6 +13,7 @@ import { renderWords } from './words.js';
 export function startApp(root: HTMLElement): void {
   let close: (() => void) | null = null;
   const goal = createGoal();
+  const account = createAccount();
 
   function show(): void {
     close?.();
@@ -21,19 +23,19 @@ export function startApp(root: HTMLElement): void {
     const scene = route.page === 'scene' ? findScene(route.sceneId) : undefined;
     if (scene) {
       document.title = `${scene.title} — salut`;
-      close = renderChat(renderShell(root, 'scenes', true, goal), scene);
+      close = renderChat(renderShell(root, 'scenes', true, goal, account), scene);
     } else if (route.page === 'words') {
       document.title = 'Your words — salut';
-      close = renderWords(renderShell(root, 'words', false, goal));
+      close = renderWords(renderShell(root, 'words', false, goal, account));
     } else if (route.page === 'review') {
       document.title = 'Review — salut';
-      close = renderReview(renderShell(root, 'words', false, goal));
+      close = renderReview(renderShell(root, 'words', false, goal, account));
     } else if (route.page === 'about') {
       document.title = 'About — salut';
-      renderAbout(renderShell(root, 'about', false, goal));
+      renderAbout(renderShell(root, 'about', false, goal, account));
     } else {
       document.title = 'salut — chat in French';
-      renderPicker(renderShell(root, 'scenes', false, goal));
+      renderPicker(renderShell(root, 'scenes', false, goal, account));
     }
   }
 
