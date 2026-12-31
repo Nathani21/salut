@@ -2,6 +2,8 @@ import { SESSION_DAYS, hashToken, type AccountStore } from './accounts.js';
 import type { AuthConfig } from './auth-config.js';
 import { cookieName, readCookie, setCookie } from './cookies.js';
 import { authorizeUrl, exchangeCode, formatAttempt, newAttempt, parseAttempt, randomToken } from './google-sign-in.js';
+import { databaseProblem, json, problem, redirect } from './responses.js';
+import { SESSION_COOKIE, sessionHash } from './session.js';
 
 /**
  * The four sign-in endpoints. Everything from outside is passed in (`AuthDeps`), so they are
@@ -15,7 +17,6 @@ export interface AuthDeps {
 }
 
 const ATTEMPT_COOKIE = 'salut_signin';
-const SESSION_COOKIE = 'salut_session';
 const ATTEMPT_SECONDS = 10 * 60;
 const SESSION_SECONDS = SESSION_DAYS * 24 * 60 * 60;
 
@@ -59,7 +60,7 @@ export async function finishSignIn(request: Request, deps: AuthDeps): Promise<Re
 
   const token = randomToken(); // always a new one, so nobody can plant a session they already know
   try {
-    const previous = await sessionHash(cookies, config);
+    const previous = await sessionHash(cookies, config.siteUrl);
     const expiresAt = new Date(now() + SESSION_SECONDS * 1000);
     await accounts.startSession(googleSub.value, await hashToken(token), expiresAt, previous);
   } catch (error) {
@@ -73,7 +74,7 @@ export async function readSession(request: Request, deps: AuthDeps): Promise<Res
   if (request.method !== 'GET') return problem(405, 'Use GET.', { Allow: 'GET' });
   if (!deps.setup) return json(200, { ok: true, signedIn: false });
   const { config, accounts } = deps.setup;
-  const hash = await sessionHash(request.headers.get('cookie'), config);
+  const hash = await sessionHash(request.headers.get('cookie'), config.siteUrl);
   if (!hash) return json(200, { ok: true, signedIn: false });
   try {
     return json(200, { ok: true, signedIn: (await accounts.findUser(hash)) !== null });
@@ -90,7 +91,7 @@ export async function signOut(request: Request, deps: AuthDeps): Promise<Respons
   const { config, accounts } = deps.setup;
   if (request.headers.get('origin') !== config.siteUrl) return problem(403, 'Sign out from the site itself.');
   try {
-    const hash = await sessionHash(request.headers.get('cookie'), config);
+    const hash = await sessionHash(request.headers.get('cookie'), config.siteUrl);
     if (hash) await accounts.endSession(hash);
   } catch (error) {
     // The cookie stays: saying "signed out" while the session still works would be wrong.
@@ -98,35 +99,4 @@ export async function signOut(request: Request, deps: AuthDeps): Promise<Respons
     return problem(503, 'Could not sign you out. Try again.');
   }
   return json(200, { ok: true, signedIn: false }, [setCookie(SESSION_COOKIE, '', 0, config.siteUrl)]);
-}
-
-/** The hash of this browser's session token, or null without one. Anything else never reaches the database. */
-async function sessionHash(cookies: string | null, config: AuthConfig): Promise<string | null> {
-  const token = readCookie(cookies, cookieName(SESSION_COOKIE, config.siteUrl));
-  return token && /^[\w-]{43}$/.test(token) ? hashToken(token) : null;
-}
-
-/** For the log. Only the kind of error: the text of a database error can hold the values it was sent. */
-function databaseProblem(error: unknown): string {
-  const code = typeof error === 'object' && error !== null && 'code' in error ? ` ${String(error.code).slice(0, 20)}` : '';
-  return `database problem (${error instanceof Error ? error.name : 'unknown'}${code})`;
-}
-
-function redirect(location: string, cookies: string[]): Response {
-  return respond(303, null, { Location: location }, cookies);
-}
-
-function problem(status: number, error: string, headers: Record<string, string> = {}): Response {
-  return respond(status, { ok: false, error }, headers, []);
-}
-
-function json(status: number, body: unknown, cookies: string[] = []): Response {
-  return respond(status, body, {}, cookies);
-}
-
-function respond(status: number, body: unknown, extra: Record<string, string>, cookies: string[]): Response {
-  const headers = new Headers({ 'Cache-Control': 'no-store', ...extra });
-  if (body !== null) headers.set('Content-Type', 'application/json; charset=utf-8');
-  for (const cookie of cookies) headers.append('Set-Cookie', cookie);
-  return new Response(body === null ? null : JSON.stringify(body), { status, headers });
 }

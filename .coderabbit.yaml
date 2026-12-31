@@ -81,6 +81,11 @@ reviews:
         Sign-in. Session tokens are stored only as hashes. Secrets, codes, tokens and Google account
         numbers must never be logged or returned. State, nonce, PKCE and the origin check must stay.
         SQL values must be parameters.
+    - path: "src/server/{save-handler,saves,neon-saves,session,responses}.ts"
+      instructions: >-
+        Accounts' words and progress. The account always comes from the session, never from the
+        request. A write must check the version in the same statement. A broken save is refused, not
+        repaired. Never log words or account ids.
     - path: "db/**"
       instructions: >-
         Postgres scripts, run by hand in Neon. They must be safe to run twice and never drop data.
