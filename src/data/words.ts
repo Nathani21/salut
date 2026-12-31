@@ -28,6 +28,7 @@ export const WORDS: readonly Word[] = [
   { id: 'ton', lemma: 'ton', pos: 'determiner', forms: ['ta', 'tes'], meanings: ['your (tu)'] },
   { id: 'votre', lemma: 'votre', pos: 'determiner', forms: ['vos'], meanings: ['your (vous)'] },
   { id: 'quel', lemma: 'quel', pos: 'determiner', forms: ['quelle', 'quels', 'quelles'], meanings: ['which', 'what'] },
+  { id: 'quelque', lemma: 'quelque', pos: 'determiner', forms: ['quelques'], meanings: ['some (quelque chose = something)'] },
   { id: 'je', lemma: 'je', pos: 'pronoun', forms: ["j'"], meanings: ['I'] },
   { id: 'tu', lemma: 'tu', pos: 'pronoun', meanings: ['you (a friend)'] },
   { id: 'il', lemma: 'il', pos: 'pronoun', forms: ['ils'], meanings: ['he', 'it', 'they'] },
@@ -40,6 +41,7 @@ export const WORDS: readonly Word[] = [
   { id: 'te', lemma: 'te', pos: 'pronoun', forms: ["t'"], meanings: ['you', 'yourself (a friend)'] },
   { id: 'se', lemma: 'se', pos: 'pronoun', meanings: ['himself', 'herself', 'themselves'] },
   { id: 'que', lemma: 'que', pos: 'pronoun', forms: ["qu'"], meanings: ['what', 'that'] },
+  { id: 'qui', lemma: 'qui', pos: 'pronoun', meanings: ['who', 'which'] },
   { id: 'ca', lemma: 'ça', pos: 'pronoun', meanings: ['it', 'that (ça va ? = how are you?)'] },
   { id: 'est-ce', lemma: 'est-ce', pos: 'pronoun', meanings: ['is it (est-ce que starts a question)'] },
   { id: 'et', lemma: 'et', pos: 'conjunction', meanings: ['and'] },
@@ -56,6 +58,9 @@ export const WORDS: readonly Word[] = [
   { id: 'sans', lemma: 'sans', pos: 'preposition', meanings: ['without'] },
   { id: 'comme', lemma: 'comme', pos: 'conjunction', meanings: ['like', 'as'] },
   { id: 'tout', lemma: 'tout', pos: 'pronoun', forms: ['toute', 'tous', 'toutes'], meanings: ['all', 'everything'] },
+  { id: 'depuis', lemma: 'depuis', pos: 'preposition', meanings: ['since', 'for (a length of time)'] },
+  { id: 'devant', lemma: 'devant', pos: 'preposition', meanings: ['in front of'] },
+  { id: 'apres', lemma: 'après', pos: 'preposition', meanings: ['after'] },
   { id: 'ne', lemma: 'ne', pos: 'adverb', forms: ["n'"], meanings: ['not (with pas)'] },
   { id: 'pas', lemma: 'pas', pos: 'adverb', meanings: ['not'] },
 
@@ -66,9 +71,13 @@ export const WORDS: readonly Word[] = [
   { id: 'quand', lemma: 'quand', pos: 'adverb', meanings: ['when'] },
   { id: 'pourquoi', lemma: 'pourquoi', pos: 'adverb', meanings: ['why'] },
   { id: 'ici', lemma: 'ici', pos: 'adverb', meanings: ['here'] },
+  { id: 'loin', lemma: 'loin', pos: 'adverb', meanings: ['far'] },
+  { id: 'pres', lemma: 'près', pos: 'adverb', meanings: ['near', 'close'] },
+  { id: 'hier', lemma: 'hier', pos: 'adverb', meanings: ['yesterday'] },
   { id: 'aujourdhui', lemma: "aujourd'hui", pos: 'adverb', meanings: ['today'] },
   { id: 'demain', lemma: 'demain', pos: 'adverb', meanings: ['tomorrow'] },
   { id: 'bien', lemma: 'bien', pos: 'adverb', meanings: ['well', 'good'] },
+  { id: 'mal', lemma: 'mal', pos: 'adverb', meanings: ['badly', "pain (j'ai mal = it hurts)"] },
   { id: 'tres', lemma: 'très', pos: 'adverb', meanings: ['very'] },
   { id: 'peu', lemma: 'peu', pos: 'adverb', meanings: ['little', 'not much (un peu = a little)'] },
   { id: 'aussi', lemma: 'aussi', pos: 'adverb', meanings: ['also', 'too'] },
@@ -99,6 +108,11 @@ export const WORDS: readonly Word[] = [
   { id: 'gouter', lemma: 'goûter', pos: 'verb', present: ['goûte', 'goûtes', 'goûte', 'goûtons', 'goûtez', 'goûtent'], meanings: ['to taste', 'to try (food)'] },
   { id: 'aimer', lemma: 'aimer', pos: 'verb', present: ['aime', 'aimes', 'aime', 'aimons', 'aimez', 'aiment'], meanings: ['to like', 'to love'] },
   { id: 'donner', lemma: 'donner', pos: 'verb', present: ['donne', 'donnes', 'donne', 'donnons', 'donnez', 'donnent'], meanings: ['to give'] },
+  { id: 'aider', lemma: 'aider', pos: 'verb', present: ['aide', 'aides', 'aide', 'aidons', 'aidez', 'aident'], meanings: ['to help'] },
+  { id: 'excuser', lemma: 'excuser', pos: 'verb', present: ['excuse', 'excuses', 'excuse', 'excusons', 'excusez', 'excusent'], meanings: ['to excuse'] },
+  { id: 'tourner', lemma: 'tourner', pos: 'verb', present: ['tourne', 'tournes', 'tourne', 'tournons', 'tournez', 'tournent'], meanings: ['to turn'] },
+  { id: 'marcher', lemma: 'marcher', pos: 'verb', present: ['marche', 'marches', 'marche', 'marchons', 'marchez', 'marchent'], meanings: ['to walk'] },
+  { id: 'traverser', lemma: 'traverser', pos: 'verb', present: ['traverse', 'traverses', 'traverse', 'traversons', 'traversez', 'traversent'], meanings: ['to cross'] },
 
   // Café and bakery
   { id: 'cafe', lemma: 'café', pos: 'noun', gender: 'm', meanings: ['coffee', 'café'] },
@@ -133,6 +147,26 @@ export const WORDS: readonly Word[] = [
   { id: 'plat', lemma: 'plat', pos: 'noun', gender: 'm', meanings: ['dish', 'main course'] },
   { id: 'dessert', lemma: 'dessert', pos: 'noun', gender: 'm', meanings: ['dessert'] },
 
+  // In the street
+  { id: 'rue', lemma: 'rue', pos: 'noun', gender: 'f', meanings: ['street'] },
+  { id: 'place', lemma: 'place', pos: 'noun', gender: 'f', meanings: ['square', 'seat'] },
+  { id: 'pont', lemma: 'pont', pos: 'noun', gender: 'm', meanings: ['bridge'] },
+  { id: 'poste', lemma: 'poste', pos: 'noun', gender: 'f', meanings: ['post office'] },
+  { id: 'musee', lemma: 'musée', pos: 'noun', gender: 'm', meanings: ['museum'] },
+  { id: 'pied', lemma: 'pied', pos: 'noun', gender: 'm', meanings: ['foot'] },
+
+  // Pharmacy
+  { id: 'pharmacie', lemma: 'pharmacie', pos: 'noun', gender: 'f', meanings: ['pharmacy', "chemist's"] },
+  { id: 'medecin', lemma: 'médecin', pos: 'noun', gender: 'm', meanings: ['doctor'] },
+  { id: 'pastille', lemma: 'pastille', pos: 'noun', gender: 'f', meanings: ['lozenge'] },
+  { id: 'gorge', lemma: 'gorge', pos: 'noun', gender: 'f', meanings: ['throat'] },
+  { id: 'tete', lemma: 'tête', pos: 'noun', gender: 'f', meanings: ['head'] },
+  { id: 'ventre', lemma: 'ventre', pos: 'noun', gender: 'm', meanings: ['stomach', 'belly'] },
+  { id: 'dos', lemma: 'dos', pos: 'noun', gender: 'm', meanings: ['back'] },
+  { id: 'fievre', lemma: 'fièvre', pos: 'noun', gender: 'f', meanings: ['fever'] },
+  { id: 'toux', lemma: 'toux', pos: 'noun', gender: 'f', meanings: ['cough'] },
+  { id: 'chose', lemma: 'chose', pos: 'noun', gender: 'f', meanings: ['thing'] },
+
   // Travel
   { id: 'metro', lemma: 'métro', pos: 'noun', gender: 'm', meanings: ['metro', 'underground'] },
   { id: 'ligne', lemma: 'ligne', pos: 'noun', gender: 'f', meanings: ['line'] },
@@ -161,6 +195,11 @@ export const WORDS: readonly Word[] = [
   { id: 'chaud', lemma: 'chaud', pos: 'adjective', feminine: 'chaude', meanings: ['hot', 'warm'] },
   { id: 'frais', lemma: 'frais', pos: 'adjective', feminine: 'fraîche', meanings: ['fresh', 'cool'] },
   { id: 'mur', lemma: 'mûr', pos: 'adjective', feminine: 'mûre', meanings: ['ripe'] },
+  { id: 'droit', lemma: 'droit', pos: 'adjective', feminine: 'droite', meanings: ['right', 'straight (tout droit = straight on)'] },
+  { id: 'gauche', lemma: 'gauche', pos: 'adjective', feminine: 'gauche', meanings: ['left'] },
+  { id: 'premier', lemma: 'premier', pos: 'adjective', feminine: 'première', meanings: ['first'] },
+  { id: 'malade', lemma: 'malade', pos: 'adjective', feminine: 'malade', meanings: ['ill', 'sick'] },
+  { id: 'fatigue', lemma: 'fatigué', pos: 'adjective', feminine: 'fatiguée', meanings: ['tired'] },
 
   // Numbers
   { id: 'deux', lemma: 'deux', pos: 'number', meanings: ['two'] },
